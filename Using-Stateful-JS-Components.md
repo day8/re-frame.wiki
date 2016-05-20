@@ -80,5 +80,5 @@ D3 (from @zachcp):
 
 ## Advanced Lifecycle Methods
 
-If you need to start mucking around with lifecycle methods, you might also be interested in Martin's explanations:
+If you mess around with lifecycle methods, you'll probably want to read Martin's explanations:
 https://www.martinklepsch.org/posts/props-children-and-component-lifecycle-in-reagent.html
