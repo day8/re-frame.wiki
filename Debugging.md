@@ -185,3 +185,15 @@ Do you see the dominos?
 If the functions you are tracing take large data-structures as parameters, or return large values, then you will be asking clairvoyant to push/log a LOT of data into the js/console. This can take a while and might mean devtools takes a lot of RAM.  
 
 For example, if your `app-db` was big and complicated, you might use `path` middleware to "narrow" that part of `app-db` passed into your event handler because logging all of `app-db` to js/console might take a while (and not be that useful).  
+
+## Macro Help
+
+From @mccraigmccraig we get the following (untested by me, but they look great):
+
+> I finally had enough of all the boilerplate required to use clairvoyant with re-frame subs & handlers and wrote some code to tidy it up...
+
+> https://www.refheap.com/799f89796b078b6e2459df038
+
+> gives you subs like this - https://www.refheap.com/e80f7f982f2bf75bd36bb1062
+
+> and handlers like this - https://www.refheap.com/e6a6a3a78eb768de386f54b49
