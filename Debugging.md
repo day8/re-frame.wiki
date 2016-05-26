@@ -197,3 +197,11 @@ From @mccraigmccraig we get the following (untested by me, but they look great):
 > gives you subs like this - https://www.refheap.com/e80f7f982f2bf75bd36bb1062
 
 > and handlers like this - https://www.refheap.com/e6a6a3a78eb768de386f54b49
+
+## React Native
+
+If you have not enabled Remote JS Debugging in the emulator you will get the following error related to console.groupCollapsed:
+```
+[TypeError: console.groupCollapsed is not a function. (In 'console.groupCollapsed("%c%s",[cljs.core.str("color:"),cljs.core.str(self__.color),cljs.core.str(";")].join(''),title)', 'console.groupCollapsed' is undefined)] line: 112, column: 23
+```
+Enable **Debug JS Remotely** to fix this.
