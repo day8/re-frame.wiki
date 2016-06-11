@@ -18,6 +18,7 @@ Patterns And Tutorials:
  - [[Macros  WIP]]
  - [[Dynamic Subscriptions]]
  - [[Eek! Performance Problems]]
+ - [[Undo & Redo]]
 
 General:
  - [[External Resources]]
