@@ -18,7 +18,9 @@ Later, to undo this event, we simply re-instate the saved-away app-db state. Tha
 
 ### Won't that Be Expensive?
 
-Wait on! Won't this business about "saving copies of app-db" take a lot of RAM?  What happens if the user has performed 50 undoable actions?  I'd need 50 copies of app-db saved away, covering those last 50 actions. Yikkes. 50 copies.
+Wait on! 
+
+Won't this business about "saving copies of app-db" take a lot of RAM?  What happens if the user has performed 50 undoable actions?  I'd need 50 copies of app-db saved away, covering those last 50 actions. Yikkes. 50 copies.
 
 It turns out this is unlikely to be a problem.  The value in `app-db` is a map, which is an immutable data structure. Via the magic of "structural sharing", two copies/versions of `app-db` will share common state. Under the covers, our 50 copies will be sharing a massive amount of state. 
 
