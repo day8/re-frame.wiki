@@ -8,6 +8,8 @@ First, a reminder:  application state is stored in app-db.  Only an event handle
 
 So when we talk about undoing an action, we are talking about simply going back to the app-db state which existing before an event handler ran.
 
+So, if the user performed an action like `[:delete-item 42]` and they want to undo it, then we must reinstate the version of app-db which existed prior to the event handler running. 
+
 So, we can create an undoable event if we: 
   1. take a copy of what's in app-db, and saving it somewhere
   2. then, run the event handler, presumably causing a change to app-db. 
