@@ -45,25 +45,33 @@ That's it. The `undoable` middleware saves/checkpoints the current state of app-
 
 ### Other parts of the infrastructure
 
-There's going to be widgets, right?  An undo button.  And a redo button. 
+There's going to be widgets, right?  A mechanism by which the user can choose to undo or redo.  I'm thinking of buttons:  an undo button, and a redo button, although perhaps they are menu items.  Something. But let's assume buttons.
 
-And these two buttons are going to have to be disabled, if there is nothing to redo, or undo.  And, if the user clicks the buttons, we need a way to cause the undo or redo to happen. 
+And these two buttons are going to have to be disabled if there is nothing to redo, or undo.  And, if the user clicks the buttons, we need a way to cause the undo or redo to happen. 
 
-### Disabling the buttons
+### Disabling The Buttons
 
-There's these subscriptions available.  They return a stream of Booleans. 
+These subscriptions allow you to disable/enable your buttons. 
 
 ```
 ;; boolean. Is there anything to undo? Anything "saved"?
 (subscribe [:undos?])   
 
-;; boolean. Is there anything to redo?  Ie. have we undone something.
+;; boolean. Is there anything to redo?  Ie. have we undone one or more actions? 
 (subscribe [:redos?])   
+```
+
+### Button click 
+
+These events can be dispatched,  presumably on button press:
+```
+(dispatch [:undo])  
+(dispatch [:redo]) 
 ```
 
 ### Displaying Actions
 
-If you want to present to the user a list of the undoable actions they have performed, and allow them to select "at point in time" to which they can return, then you'll need theses:
+Sometimes you want more than just two buttons. Sometimes you'd like to present the user with a list of the recent undoable actions they have performed, and allow them to select "at point in time" to which they can undo. If so, you'll need theses:
 
 ```
 ;; a vector of strings. Explanations ordered oldest to most recent
@@ -73,9 +81,7 @@ If you want to present to the user a list of the undoable actions they have perf
 (subscribe [:redo-explanations])
 ```
 
-### Making It Happen
-
-There's events can be dispatched,  presumably on button press, or upon user selection of an undo/redo "explanation" to which they would like to return: 
+And note that you can actually supply the number of undos/redos you'd like to perform: 
 ```
 (dispatch [:undo 10])   ;; the number of undos to perform is optional, defaults to 1
 (dispatch [:redo 10])   ;; the number of redos to perform is optional, defaults to 1
@@ -83,7 +89,7 @@ There's events can be dispatched,  presumably on button press, or upon user sele
 
 ### Cleaning Up
 
-If ever an exception happens, we found this needed to be send. 
+If ever an exception happens, we've found this needs to be sent. 
 ```
 (dispatch [::purge-redos])
 ```
