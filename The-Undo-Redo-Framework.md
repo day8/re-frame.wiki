@@ -4,7 +4,7 @@ re-frame comes with a built in undo/redo story which is quite powerful and easy 
 
 A reminder:  application state is stored in app-db.  Only an event handler can change this state. Only by the action of an event handler does something happen that we may want to undo. 
 
-So when we talk about undoing an action, we are talking about going back to the state which existing before an event handler ran.
+So when we talk about undoing an action, we are talking about simply going back to the state which existing before an event handler ran.
 
 So, we can create an undoable event if we: 
   1. take a copy of what's in app-db, and saving it somewhere
