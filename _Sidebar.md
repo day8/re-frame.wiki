@@ -4,7 +4,7 @@ Middleware:
   - [[Using Handler Middleware]]
   - [[Writing Handler Middleware]]
 
-Patterns:
+Patterns And Tutorials:
  - [[Solve the CPU hog problem]]
  - [[Talking To Servers]]
  - [[Bootstrap An Application]]
