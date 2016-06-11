@@ -50,7 +50,13 @@ There's these subscriptions available.  They return a stream of Booleans.
 
 ;; boolean. Is there anything to redo?  Ie. have we undone something.
 (subscribe [:redos?])   
+```
 
+### Displaying Actions
+
+If you want to present to the user a list of the undoable actions they have performed, and allow them to select "at point in time" to which they can return, then you'll need theses:
+
+```
 ;; a vector of strings. Explanations ordered oldest to most recent
 (subscribe [:undo-explanations])  
 
@@ -58,13 +64,17 @@ There's these subscriptions available.  They return a stream of Booleans.
 (subscribe [:redo-explanations])
 ```
 
-There's events which can be fired, presumably on button press. 
+### Making It Happen
+
+There's events can be dispatched,  presumably on button press, or upon user selection of an undo/redo "explanation" to which they would like to return: 
 ```
-(dispatch [:undo])
-(dispatch [:redo])
+(dispatch [:undo 10])   ;; the number of undos to perform is optional, defaults to 1
+(dispatch [:redo 10])   ;; the number of redos to perform is optional, defaults to 1
 ```
 
-Finally, if ever an exception happens, we found this needed to be send. 
+### Cleaning Up
+
+If ever an exception happens, we found this needed to be send. 
 ```
 (dispatch [::purge-redos])
 ```
