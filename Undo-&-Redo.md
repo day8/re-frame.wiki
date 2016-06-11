@@ -81,7 +81,7 @@ Sometimes you want more than just two buttons. Sometimes you'd like to present t
 (subscribe [:redo-explanations])
 ```
 
-And note that you can actually supply the number of undos/redos you'd like to perform: 
+When you do provide lists, which allow for user navigation of past or future actions, you can actually supply the number of undos/redos you'd like to perform: 
 ```
 (dispatch [:undo 10])   ;; the number of undos to perform is optional, defaults to 1
 (dispatch [:redo 10])   ;; the number of redos to perform is optional, defaults to 1
