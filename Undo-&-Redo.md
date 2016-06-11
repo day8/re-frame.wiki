@@ -25,6 +25,8 @@ As a result, no!, the 50 copies will not be very expensive.
 
 You use `undoable` middleware on the event handlers whose actions you wish to make undoable.
 
+XXX what requires ??
+
 ```
 (re-frame.core/register-handler 
   :your-handler-id
@@ -78,3 +80,7 @@ If ever an exception happens, we found this needed to be send.
 ```
 (dispatch [::purge-redos])
 ```
+
+### Configuration 
+
+XXX call 
