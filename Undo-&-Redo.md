@@ -1,4 +1,4 @@
->  This document refers to an upcoming release of re-frame v0.8.0  (although the facilities outlined in here do exist in earlier version too) 
+>  This document refers to an upcoming release of re-frame v0.8.0  (although the facilities outlined in here do exist in earlier versions too) 
 
 re-frame comes with a built-in undo/redo story which is quite powerful and easy to use. 
 
