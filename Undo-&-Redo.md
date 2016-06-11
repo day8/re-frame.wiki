@@ -23,16 +23,21 @@ It turns out this is unlikely to be a problem.  The value in `app-db` is a map, 
 As a result, no!, the 50 copies will not be very expensive. 
 
 
-### What do I do? 
+### Tell me how to do it? 
 
 You use `undoable` middleware on the event handlers whose actions you wish to make undoable.
 
-XXX what requires ??
+
+```
+  (require [re-frame.undo :as undo] ...
+```
+
+And then ...
 
 ```
 (re-frame.core/register-handler 
   :your-handler-id
-  (undoable "This explains the action")
+  (undo/undoable "This explains the action")
   (fn [db [_]] ...))
 ```
 
