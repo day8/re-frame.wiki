@@ -1,3 +1,5 @@
+>  These docs refer to an upcoming release of re-frame v0.8.0  (although the facilities outlined in here do exist in earlier version too) 
+
 re-frame comes with a built-in undo/redo story which is quite powerful and easy to use. 
 
 ### How It works
