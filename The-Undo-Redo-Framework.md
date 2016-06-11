@@ -23,10 +23,31 @@ As a result, no, the 50 copies will not be very expensive. They'll be sharing a 
 
 ### What do I do? 
 
-You use middleware on your event handlers. 
+You use `undoable` middleware on the event handlers whose actions you wish to make undoable.
 
+```
+(re-frame.core/register-handler 
+  :your-handler-id
+  (undoable "String that explains your action, optional")
+  (fn [db [_]] ...))
+```
 
-undo and redo are implemented in a simple way.  
+That's it. 
+
+### Other parts of the infrastructure
+
+There's going to be widgets, right?  An undo button.  And a redo button. 
+
+And these two buttons are going to have to be disabled, if there is nothing to redo, or undo.  And, if the user clicks the buttons, we need a way to cause the undo or redo to happen? 
+
+### Disabling the buttons
+
+There's two subscriptions available to you.  They return a stream of booleans. 
+
+```
+(subscribe [:undos?])
+(subscribe [:redos?])
+```
 
 If we'd like to potentially undo an action, we must save the state in app-db BEFORE the action happens. 
 
