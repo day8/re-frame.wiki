@@ -45,15 +45,26 @@ And these two buttons are going to have to be disabled, if there is nothing to r
 There's these subscriptions available.  They return a stream of Booleans. 
 
 ```
-(subscribe [:undos?])   ;; is there anything to undo? Anything "saved"?
-(subscribe [:redos?])   ;; is there anything to redo?  Ie. have we undone something.
-(subscribe [:undo-explanations])  ;; a vector of string explanations ordered oldest to most recent
-(subscribe [:redo-explanations])  ;; a vector of string explanations ordered from most recent undo onward
+;; boolean. Is there anything to undo? Anything "saved"?
+(subscribe [:undos?])   
+
+;; boolean. Is there anything to redo?  Ie. have we undone something.
+(subscribe [:redos?])   
+
+;; a vector of strings. Explanations ordered oldest to most recent
+(subscribe [:undo-explanations])  
+
+;; a vector of strings. Ordered from most recent undo onward
+(subscribe [:redo-explanations])
 ```
 
-There's events which can be fired. 
+There's events which can be fired, presumably on button press. 
 ```
 (dispatch [:undo])
 (dispatch [:redo])
-(dispatch [::purge-redos])    ;; only ever used in exception handlers
+```
+
+Finally, if ever an exception happens, we found this needed to be send. 
+```
+(dispatch [::purge-redos])
 ```
