@@ -27,7 +27,7 @@ It turns out this is unlikely to be a problem.  The value in `app-db` is a map, 
 As a result, no!, the 50 copies will not be very expensive. 
 
 
-### Tell me how to do it? 
+### Just Tell Me How To Do It
 
 You use `undoable` middleware on the event handlers whose actions you wish to make undoable.
 
@@ -47,9 +47,9 @@ And then ...
 
 That's it. The `undoable` middleware saves/checkpoints the current state of app-db BEFORE the event handler runs. 
 
-### Other parts of the infrastructure
+### Widgets
 
-There's going to be widgets, right?  A mechanism by which the user can choose to undo or redo.  I'm thinking of buttons:  an undo button, and a redo button, although perhaps they are menu items.  Something. But let's assume buttons.
+There's going to be widgets, right?  There has to be a mechanism by which the user can choose to undo or redo.  I'm thinking of buttons:  an undo button, and a redo button, although perhaps they are menu items.  Something. But let's assume buttons.
 
 And these two buttons are going to have to be disabled if there is nothing to redo, or undo.  And, if the user clicks the buttons, we need a way to cause the undo or redo to happen. 
 
@@ -58,24 +58,30 @@ And these two buttons are going to have to be disabled if there is nothing to re
 These subscriptions allow you to disable/enable your buttons. 
 
 ```
-;; boolean. Is there anything to undo? Anything "saved"?
+;; Boolean. Is there anything to undo?
 (subscribe [:undos?])   
 
-;; boolean. Is there anything to redo?  Ie. have we undone one or more actions? 
+;; Boolean. Is there anything to redo?  Ie. have we undone one or more actions? 
 (subscribe [:redos?])   
 ```
 
+Just to be clear: this comes baked into re-frame. The handlers for these queries are already written. 
+
 ### Button click 
 
-These events can be dispatched,  presumably on button press:
+When one of these buttons gets clicked, these events can be dispatched: 
 ```
 (dispatch [:undo])  
 (dispatch [:redo]) 
 ```
 
+Just to be clear: this comes baked into re-frame. The handlers for these events are already written. 
+
 ### Displaying Actions
 
-Sometimes you want more than just two buttons. Sometimes you'd like to present the user with a list of the recent undoable actions they have performed, and allow them to select "at point in time" to which they can undo. If so, you'll need theses:
+Sometimes you want more than just two buttons. 
+
+If you are feeling fancy, you'd like to present the user with a list of the recent undoable actions they have performed, and allow them to select "a point in time" to which they can undo. If so, you'll need these:
 
 ```
 ;; a vector of strings. Explanations ordered oldest to most recent
@@ -85,7 +91,7 @@ Sometimes you want more than just two buttons. Sometimes you'd like to present t
 (subscribe [:redo-explanations])
 ```
 
-When you do provide lists, which allow for user navigation of past or future actions, you can actually supply the number of undos/redos you'd like to perform: 
+Should you provide lists which allow for user navigation of past or future actions, notice that you can actually supply the number of undos/redos you'd like to perform: 
 ```
 (dispatch [:undo 10])   ;; the number of undos to perform is optional, defaults to 1
 (dispatch [:redo 10])   ;; the number of redos to perform is optional, defaults to 1
