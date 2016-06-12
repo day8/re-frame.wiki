@@ -8,11 +8,11 @@ A reminder:
   - application state is stored in app-db
   - only an event handler can change this state
 
-So, only event handlers do things that we might want to undo. When we talk about undoing an user-initiated action, we are really talking about returning app-db to the state which existed before the event handler ran.
+So, event handlers do the things we might want to undo. When we talk about undoing, we are talking about returning app-db to the state which existed before an event handler ran.
 
-If the user clicked something which caused `(dispatch [:delete-item 42])` and that user now wants to undo their action,  we don't have to bother remembering how to reverse the action (add an item back in at a certain place?>).  Instead, we simply reinstate the version of app-db which existed prior to the event handler running. 
+If a user click causes this `(dispatch [:delete-item 42])` and that user now wants to undo, we need not know how to reverse the the state change (insert an item back into a certain place?>).  Instead, we simply reinstate the version of app-db which existed prior to the event handler running. 
 
-When the old state is reinstated, the GUIs will rerender and, bingo, we're back to where we were before they caused `(dispatch [:delete-item 42])` to happen. 
+When the old state is reinstated, the GUIs will rerender and, bingo, the app is back to where it was before the `(dispatch [:delete-item 42])` was processed. 
 
 So, in summary, to create an undoable event:
   1. immediately before the event handler runs, we save a copy of what's in app-db
