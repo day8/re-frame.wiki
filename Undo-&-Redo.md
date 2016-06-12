@@ -7,15 +7,14 @@ re-frame comes with a built-in undo/redo story which is quite powerful and easy 
 A reminder:  
   - application state is stored in app-db
   - only an event handler can change this state
-  - only through the action of an event handler does something happen that we may want to undo 
 
-So, when we talk about undoing an action, we are talking about simply going back to the app-db state which existed before an event handler ran.
+So, only event handlers do things that we might want to undo. When we talk about undoing an user-initiated action, we are really talking about returning app-db to the state which existed before the event handler ran.
 
-If the user performed an action which caused `(dispatch [:delete-item 42])` and they now want to undo it, we don't have to bother remembering how to reverse the action (add an item back in at a certain place?).  Instead, we simply reinstate the version of app-db which existed prior to the event handler running. 
+If the user clicked something which caused `(dispatch [:delete-item 42])` and that user now wants to undo their action,  we don't have to bother remembering how to reverse the action (add an item back in at a certain place?>).  Instead, we simply reinstate the version of app-db which existed prior to the event handler running. 
 
-When the old state is reinstated, the GUIs will rerender and, bingo, we're back to where we were. 
+When the old state is reinstated, the GUIs will rerender and, bingo, we're back to where we were before they caused `(dispatch [:delete-item 42])` to happen. 
 
-So, in summary, to create an undoable event we: 
+So, in summary, to create an undoable event:
   1. immediately before the event handler runs, we save a copy of what's in app-db
   2. run the event handler, presumably causing a change to app-db
   3. later, if we need to undo this event, we simply re-instate the saved-away app-db state.
@@ -26,13 +25,13 @@ Wait on!
 
 Won't this business about "saving copies of app-db" take a lot of RAM?  What happens if the user has performed 50 undoable actions?  I'd need 50 copies of app-db saved away, covering those last 50 actions. Yikkes. 50 copies.
 
-It turns out this is unlikely to be a problem.  The value in `app-db` is a map, which is an immutable data structure. When an immutable data structure is changed, it shares as much state as possible with the previous version of itself via a method called "structural sharing".  Under the covers, our 50 copies will be sharing a lot of state because they are 50 revisions of the same map. 
+It turns out this is unlikely to be a problem.  The value in `app-db` is a map, which is an immutable data structure. When an immutable data structure is changed, it shares as much state as possible with the previous version of itself via a method called "structural sharing".  Under the covers, our 50 copies will be sharing a lot of state because they are 50 incremental revisions of the same map. 
 
-So, no!, the 50 copies will not be very expensive. 
+So, no!, the 50 copies is unlikely to be very expensive. 
 
 ### Just Tell Me How To Do It
 
-You use `re-frame.core/undoable` middleware on the event handlers whose actions you wish to make undoable.
+You use `re-frame.core/undoable` middleware on the event handlers whose actions you wish to make undoable. Like this:
 
 ```
 (re-frame.core/register-handler 
@@ -41,13 +40,13 @@ You use `re-frame.core/undoable` middleware on the event handlers whose actions 
   (fn [db [_]] ...))
 ```
 
-That's it. The `undoable` middleware saves/checkpoints the current state of app-db BEFORE the event handler runs. 
+That's it. The `undoable` middleware saves (checkpoints) the current state of app-db BEFORE the event handler runs. 
 
-In my experience, you won't want every event handler to be `undoable`.  Which is easy. Just don't put `undoable` middleware on those event handers.  This flexible, low level control over what is, and isn't, undoable it invaluable. 
+In my experience, you won't want every event handler to be `undoable`.  Which is easy. Just don't add `undoable` middleware on those event handlers.  This gives you flexible, low level control over what is, and isn't, undoable.
 
 ### Widgets
 
-There's going to be widgets, right?  There's got to be a way for the user to undo and redo. I'm thinking of buttons:  an undo button, and a redo button, although perhaps they will be  menu items.  Something. But let's assume buttons.
+There's going to be widgets, right?  There's got to be a way for the user to undo and redo. I'm thinking of buttons:  an undo button, and a redo button, although perhaps you'd prefer equivalent menu items.  Something. But let's assume buttons.
 
 And these two buttons must be disabled if there's nothing to redo, or undo.  And, if the user clicks one of them, we need a way to cause the undo or redo to happen. 
 
@@ -68,7 +67,7 @@ Just to be clear: these subscriptions are a part of re-frame. You just use them.
 
 ### Button click 
 
-When one of these buttons gets clicked, these events can be dispatched:
+When one of these buttons gets clicked, you'll be dispatching one of these: 
 ```
 (dispatch [:undo])  
 (dispatch [:redo]) 
@@ -78,6 +77,7 @@ Just to be clear: handlers for these events are already written. You just use th
 
 ### The Result
 
+Here's how an undo button might be coded:
 ```
 (defn undo-button 
   []
@@ -85,17 +85,17 @@ Just to be clear: handlers for these events are already written. You just use th
      (fn []
        [:input {:type "button" 
         :value "undo"
-        :disabled  (not @undos?)
-        :on-click #(dispatch [:undo]) }]]))) ;; clicking will undo the latest action   
+        :disabled  (empty? @undos?)
+        :on-click #(dispatch [:undo]) }]])))   ;; clicking will undo the latest action   
 ```
 
 ### Displaying Actions
 
-Sometimes you want to show the user more than just buttons. 
+Sometimes you want a more sophisticated user experience.  
 
-Sometimes you'd like to present the user with a list of the undoable actions they have recently performed, and allow them to undo to "a point in time". In effect, you'd like to give them a way to navigate the undos. To  go back multiple undos at once. 
+A list of recent undoable actions can be presented to the user, and they might navigate this list, and be allowed to undo to "a point in time". They might want to undo multiple steps with one mouse click. 
 
-If so, you'll need these:
+If so, you'll need to show the list of past actions. When you supply undoable middleware, you can provide an "explanation" which describes what happened. This list can be obtained:
 ```
 ;; a vector of strings. Explanations ordered oldest to most recent
 (subscribe [:undo-explanations])  
