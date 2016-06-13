@@ -2,28 +2,26 @@
 
 re-frame comes with a built-in undo/redo story which is quite powerful and easy to use. 
 
-### How It works
+### On Mutations And Undoing
 
-A reminder:  
-  - application state is stored in app-db
-  - only an event handler can change this state
+Event handlers cause change - they mutate `app-db`. Before an event handler runs, `app-db` is in one state, and after it has run `app-db` will be in a new state. 
 
-So, event handlers do the things we might want to undo. When we talk about undoing, we are talking about returning app-db to the state which existed before an event handler ran.
+In which case, how do we undo a user's action?  If a user's click causes this `(dispatch [:delete-item 42])` to happen and then the user wants to undo their action (click), how should it be done? 
 
-If a user click causes this `(dispatch [:delete-item 42])` and that user now wants to undo, we need not know how to reverse the the state change (insert an item back into a certain place?>).  Instead, we simply reinstate the version of app-db which existed prior to the event handler running. 
+We could try to reverse the action by remembering to insert the removed item back where it came from.  Complicated. OR we could reinstate the version of `app-db` which existed prior to the event handler running. The version before the deletion mutation occurred. Easy. 
 
-When the old state is reinstated, the GUIs will rerender and, bingo, the app is back to where it was before the `(dispatch [:delete-item 42])` was processed. 
+When the prior state is reinstated, the GUIs will rerender and, bingo, the app is back to where it was before the `(dispatch [:delete-item 42])` was processed. 
 
 So, in summary, to create an undoable event:
-  1. immediately before the event handler runs, we save a copy of what's in app-db
-  2. run the event handler, presumably causing a change to app-db
-  3. later, if we need to undo this event, we simply re-instate the saved-away app-db state.
+  1. immediately before the event handler runs, we save a copy of what's in `app-db`
+  2. run the event handler, presumably causing mutations to `app-db`
+  3. later, if we need to undo this event, we simply re-instate the saved-away `app-db` state.
 
 ### Won't that Be Expensive?
 
 Wait on! 
 
-Won't this business about "saving copies of app-db" take a lot of RAM?  What happens if the user has performed 50 undoable actions?  I'd need 50 copies of app-db saved away, covering those last 50 actions. Yikkes. 50 copies.
+Won't this business about "saving copies of `app-db`" take a lot of RAM?  What happens if the user has performed 50 undoable actions?  I'd need 50 copies of app-db saved away, covering those last 50 actions. Yikkes. 50 copies.
 
 It turns out this is unlikely to be a problem.  The value in `app-db` is a map, which is an immutable data structure. When an immutable data structure is changed, it shares as much state as possible with the previous version of itself via a method called "structural sharing".  Under the covers, our 50 copies will be sharing a lot of state because they are 50 incremental revisions of the same map. 
 
@@ -42,7 +40,6 @@ You use `re-frame.core/undoable` middleware on the event handlers whose actions 
 
 That's it. The `undoable` middleware saves (checkpoints) the current state of app-db BEFORE the event handler runs. 
 
-In my experience, you won't want every event handler to be `undoable`.  Which is easy. Just don't add `undoable` middleware on those event handlers.  This gives you flexible, low level control over what is, and isn't, undoable.
 
 ### Widgets
 
@@ -120,3 +117,13 @@ If ever an exception happens, we've found this needs to be sent.
 ### Configuration 
 
 XXX call 
+
+### 
+
+
+In my experience, you won't want every event handler to be `undoable`.  But that's easy. Just don't add `undoable` middleware on those event handlers.  This gives you flexible, low level control over what is, and isn't, undoable.
+
+
+### 
+
+In the UHE code we trigger an undo. We want the application to return to the last-known-good-state. 
