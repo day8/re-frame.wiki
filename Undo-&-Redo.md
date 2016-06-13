@@ -1,21 +1,23 @@
 >  This document refers to an upcoming release of re-frame v0.8.0  (although most of the facilities outlined in here do exist in earlier versions too) 
 
-re-frame comes with a built-in undo/redo story which is quite powerful and easy to use. 
+re-frame comes with a built-in undo/redo facility. 
 
 ### On Mutations And Undoing
 
 Event handlers cause change - they mutate `app-db`. Before an event handler runs, `app-db` is in one state, and after it has run `app-db` will be in a new state. 
 
-In which case, how do we undo a user's action?  If a user's click causes this `(dispatch [:delete-item 42])` to happen and then the user wants to undo their action (click), how should it be done? 
+Undoing a user's action means reversing the mutation it caused - un-mutating.  If a user's action caused this to happen `(dispatch [:delete-item 42])` and then the user wants to undo their action (click), how could it be done? How could we reverse the mutation?
 
-We could try to reverse the action by remembering to insert the removed item back where it came from.  Complicated. OR we could reinstate the version of `app-db` which existed prior to the event handler running. The version before the deletion mutation occurred. Easy. 
+In an OO system, you'd use the Command pattern to store the reverse of each mutation. You'd remember that the reverse action was to put an item back into a certain place. Of course, that's often not enough.  What happens if there were error states associated with the presence of that item. They would have to be remembered, and reinstated too, etc.  It can get complicated and fragile. 
+
+Luckily our word is simpler. To reverse a mutation, we just need to reinstate the version of `app-db` which existed prior to the mutation occuring; prior to the event handler running. That's it. 
 
 When the prior state is reinstated, the GUIs will rerender and, bingo, the app is back to where it was before the `(dispatch [:delete-item 42])` was processed. 
 
 So, in summary, to create an undoable event:
   1. immediately before the event handler runs, we save a copy of what's in `app-db`
   2. run the event handler, presumably causing mutations to `app-db`
-  3. later, if we need to undo this event, we simply re-instate the saved-away `app-db` state.
+  3. later, if we need to undo this event, we simply reinstate the saved-away `app-db` state.
 
 ### Won't that Be Expensive?
 
@@ -38,8 +40,7 @@ You use `re-frame.core/undoable` middleware on the event handlers whose actions 
   (fn [db [_]] ...))
 ```
 
-That's it. The `undoable` middleware saves (checkpoints) the current state of app-db BEFORE the event handler runs. 
-
+That's it. The `undoable` middleware saves (checkpoints) the current state of `app-db` BEFORE the event handler runs. As a result the mutations it performs are easily undo. 
 
 ### Widgets
 
@@ -49,7 +50,7 @@ And these two buttons must be disabled if there's nothing to redo, or undo.  And
 
 ### Disabling The Buttons
 
-These subscriptions will allow you to disable/enable your buttons appropriately. 
+These subscriptions, supplied by re-frame, allow you to disable/enable your buttons appropriately. 
 
 ```
 ;; Boolean. Is there anything to undo?
@@ -58,9 +59,6 @@ These subscriptions will allow you to disable/enable your buttons appropriately.
 ;; Boolean. Is there anything to redo?  Ie. has the user undone one or more times? 
 (subscribe [:redos?])   
 ```
-
-Just to be clear: these subscriptions are a part of re-frame. You just use them.
-
 
 ### Button click 
 
@@ -88,11 +86,17 @@ Here's how an undo button might be coded:
 
 ### Displaying Actions
 
-Sometimes you want a more sophisticated user experience.  
+Sometimes you require a more sophisticated user experience.  
 
-A list of recent undoable actions can be presented to the user, and they might navigate this list, and be allowed to undo to "a point in time". They might want to undo multiple steps with one mouse click. 
+You might want to present a list of recent undoable actions to the user, have them navigate this list, and be allowed to undo to "a point in time" in the list. If they clicked 5 actions back in time, then that will involve 5 undos. 
 
-If so, you'll need to show the list of past actions. When you supply undoable middleware, you can provide an "explanation" which describes what happened. This list can be obtained:
+To show a meaningful list, you must obtain a description of each action:
+  - added new item 
+  - changed background color
+  - changed title 
+  - deleted item 
+
+When you supply undoable middleware, you can provide an "explanation" which describes what happened. The list of explanations can be obtained: 
 ```
 ;; a vector of strings. Explanations ordered oldest to most recent
 (subscribe [:undo-explanations])  
