@@ -105,18 +105,12 @@ When you supply undoable middleware, you can provide an "explanation" which desc
 (subscribe [:redo-explanations])
 ```
 
-If the user chooses to undo multiple actions in one go, notice that you can supply the number in the events:
+If the user chooses to undo multiple actions in one go, notice that you can supply a number in the events:
 ```
 (dispatch [:undo 10])   ;; undo 10 actions 
 (dispatch [:redo 10])   ;; redo 10 actions 
 ```
 
-### Cleaning Up
-
-If ever an exception happens, we've found this needs to be sent. 
-```
-(dispatch [::purge-redos])
-```
 
 ### Configuration 
 
@@ -128,6 +122,12 @@ XXX call
 In my experience, you won't want every event handler to be `undoable`.  But that's easy. Just don't add `undoable` middleware on those event handlers.  This gives you flexible, low level control over what is, and isn't, undoable.
 
 
-### 
+
+### Cleaning Up
 
 In the UHE code we trigger an undo. We want the application to return to the last-known-good-state. 
+
+But then we don't want that redo hanging around. 
+```
+(dispatch [:purge-redos])
+```
