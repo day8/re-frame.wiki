@@ -1,4 +1,4 @@
->  This document refers to an upcoming release of re-frame v0.8.0  (although most of the facilities outlined here do exist in earlier versions too, but via the `re-frame.undo` ns) 
+>  This document refers to an upcoming release of re-frame v0.8.0  (although most of the facilities outlined here do exist in earlier versions too, but some in the `re-frame.undo` namespace) 
 
 re-frame comes with a built-in undo/redo facility. 
 
