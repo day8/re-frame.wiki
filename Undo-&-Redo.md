@@ -86,19 +86,19 @@ Using these built in features, here's how an undo button might be coded:
         :on-click #(dispatch [:undo]) }]])))   ;; clicking will undo the latest action   
 ```
 
-### Displaying Actions
+### Navigating Undos
 
-Sometimes you require a more sophisticated user experience.  
+Sometimes you require a more sophisticated user experience. Buttons are not enough.  
 
-You might want to present a list of recent undoable actions to the user, have them navigate this list, and be allowed to undo to "a point in time" in the list. If they clicked 5 actions back in time, then that will involve 5 undos. 
+Some GUIs present to the user a list of their recent undoable actions, and allow them to navigate this list, and then choose to undo all the way back to "a certain point in time" by clicking on the list. If they clicked 5 actions back in the list, then that will involve 5 undos. 
 
-To show a meaningful list, you must obtain a description of each action:
-  - added new item 
+But how to display a meaningful list? You'd have to obtain a description for each action. For example you might show:
+  - added new item atthe top
   - changed background color
-  - changed title 
-  - deleted item 
+  - increased font size on title
+  - deleted 4th item 
 
-When you supply undoable middleware, you can provide an "explanation" which describes what happened. The list of explanations can be obtained: 
+re-frame has you covered. When you use undoable middleware, you can (optionally) provide a string "explanation" for the action being performed. Then, a list of explanations can be obtained via built-in subscriptions: 
 ```
 ;; a vector of strings. Explanations ordered oldest to most recent
 (subscribe [:undo-explanations])  
@@ -107,11 +107,25 @@ When you supply undoable middleware, you can provide an "explanation" which desc
 (subscribe [:redo-explanations])
 ```
 
-If the user chooses to undo multiple actions in one go, notice that you can supply a number in the events:
+If the user chooses to undo multiple actions in one go, notice that you can supply a number parameter in these events:
 ```
 (dispatch [:undo 10])   ;; undo 10 actions 
 (dispatch [:redo 10])   ;; redo 10 actions 
 ```
+
+### Fancy Explanations
+
+Normally, undoable middleware is just given a static string like this:
+```
+  (undoable "change font size")
+```
+but you can fancy if you want.  
+
+You can supply a function.  
+```
+(undoable my-string-generator-fn)
+```
+XXX 
 
 
 ### Configuration 
