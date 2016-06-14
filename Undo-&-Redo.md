@@ -136,14 +136,14 @@ In my experience, you won't want every event handler to be `undoable`.
 
 For example, `(dispatch [:undo])` itself should not be undoable. And when a handler causes an HTTP GET, and then another handler processes the on-success result, you'd probably only want the initial handler to be undoable, not the on-success handler. Etc. To a user, the two step dispatch is one atomic operation and we only want to checkpoint app-db before the first. 
 
-Anyway, this is easy;  just don't put undoable middleware on handlers which should be checkpoint. 
+Anyway, this is easy;  just don't put undoable middleware on event handlers which should not checkpoint. 
 
 
 ###  Not Everything Should Be Undone - Part II
 
-`app-db` can sometimes hold BOTH a cache of state from remote sources (databases?) AND some client-specific state. In such cases, you can't undo the cache.  The reomte source "owns" that state, and it isn't somethng that the user can undo. 
+`app-db` can sometimes hold BOTH a cache of state from remote sources (databases?) AND some client-specific state. In such cases, you don't want to undo the state in the cache. The remote source "owns" that state, and it isn't something that the user can undo. 
 
-Instead, you'd like to undo/redo one part of app-db - everything below a certain path, and leave the rest alone. 
+Instead, you'd like to undo/redo one part of app-db - everything below a certain path - and leave the rest alone. 
 
 You only ever call this configuration function once, during startup:
 ```
@@ -168,5 +168,5 @@ But then we don't want a redo hanging around so we also do this:
 (dispatch [:purge-redos])
 ```
 
-Not that we ship programs that EVER have exceptions, you understand. 
+Not that we ever ship programs that have exceptions, you understand. 
 
