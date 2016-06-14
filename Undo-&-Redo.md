@@ -10,9 +10,11 @@ Undoing a user's action means reversing a mutation to app-db - un-mutating it.  
 
 In an OO system, you'd use the Command pattern to store the reverse of each mutation. You'd remember that the reverse action for `(dispatch [:delete-item 42])` was to put a certain item back into a certain collection, at a certain place. Of course, that's often not enough.  What happens if there were error states associated with the presence of that item. They would have to be remembered, and reinstated too, etc.  It can get complicated and fragile. 
 
-Luckily, our world is simpler. To reverse a mutation, we just need to reinstate the version of `app-db` which existed prior to the mutation occurring; prior to the event handler running. That's it. 
+Luckily, our world is lovely and simple. First, all the state is in one place (not distributed!). Second, to reverse a mutation, we need only reinstate the version of `app-db` which existed prior to the mutation occurring; prior to the event handler running. That's it. Holus bolus we step the application state back one event.
 
 When the prior state is reinstated, the GUIs will rerender and, bingo, the app is back to where it was before the `(dispatch [:delete-item 42])` was processed. 
+
+Because the action is "Holus-bolus" we are reinstating all derivative state, like calculated errors etc. 
 
 So, in summary, to create an undoable event:
   1. immediately before the event handler runs, we save a copy of what's in `app-db`
@@ -40,13 +42,13 @@ You use `re-frame.core/undoable` middleware on the event handlers whose actions 
   (fn [db [_]] ...))
 ```
 
-That's it. The `undoable` middleware saves (checkpoints) the current state of `app-db` BEFORE the event handler runs. As a result the mutations it performs are easily undo. 
+That's it. The `undoable` middleware saves (checkpoints) the current state of `app-db` BEFORE the event handler runs. As a result the mutations it performs are easily undone. 
 
 ### Widgets
 
 There's going to be widgets, right?  There's got to be a way for the user to undo and redo. How do I write these widgets?  
 
-So, let's assume our widgets are buttons:  an undo button, and a redo button. 
+To make it easier, let's assume our widgets are buttons:  an undo button, and a redo button. 
 
 These two buttons must be disabled if there's nothing to redo, or undo.  And, should the user click one of them, we need a way to cause the undo or redo to happen. 
 
@@ -88,17 +90,21 @@ Using these built in features, here's how an undo button might be coded:
 
 ### Navigating Undos
 
-Sometimes you require a more sophisticated user experience. Buttons are not enough.  
+Sometimes buttons are not enough, and a more sophisticated user experience is needed. 
 
-Some GUIs present to the user a list of their recent undoable actions, and allow them to navigate this list, and then choose to undo all the way back to "a certain point in time" by clicking on the list. If they clicked 5 actions back in the list, then that will involve 5 undos. 
+Some GUIs present to the user a list of their recent undoable actions, and allow them to navigate this list, and then choose to undo all the way back to "a certain point in time" by clicking somewhere in the list. If they clicked 5 actions back in the list, then that will involve 5 undos. 
 
-But how to display a meaningful list? You'd have to obtain a description for each action. For example you might show:
+How would we display a meaningful list? 
+
+First, you'd have to have a string description for each (undoable) action. For example you might want to show:
   - added new item atthe top
   - changed background color
   - increased font size on title
   - deleted 4th item 
 
-re-frame has you covered. When you use undoable middleware, you can (optionally) provide a string "explanation" for the action being performed. Then, a list of explanations can be obtained via built-in subscriptions: 
+re-frame has you covered. As you saw above, when you use undoable middleware, you can (optionally) provide a string "explanation" for the action being performed. 
+
+Then, a list of these explanations can be obtained via built-in subscriptions: 
 ```
 ;; a vector of strings. Explanations ordered oldest to most recent
 (subscribe [:undo-explanations])  
