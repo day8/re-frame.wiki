@@ -14,7 +14,7 @@ Luckily, our re-frame world is lovely and simple. First, all the state is in one
 
 When the prior state is reinstated, the GUIs will rerender and, bingo, the app is back to where it was before the `(dispatch [:delete-item 42])` was processed. 
 
-Because the action is "Holus-bolus" we are reinstating all derivative state, like calculated errors etc. 
+Because the action is "Holus-bolus" we are reinstating all derivative (conga line) state too, like calculated errors etc. 
 
 So, in summary, to create an undoable event:
   1. immediately before the event handler runs, we save a copy of what's in `app-db`
