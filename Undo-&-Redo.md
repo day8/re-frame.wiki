@@ -6,11 +6,11 @@ re-frame comes with a built-in undo/redo facility.
 
 Event handlers cause change - they mutate `app-db`. Before an event handler runs, `app-db` is in one state, and after it has run `app-db` will be in a new state. 
 
-Undoing a user's action means reversing the mutation it caused - un-mutating.  If a user's action caused this to happen `(dispatch [:delete-item 42])` and then the user wants to undo their action (click), how could it be done? How could we reverse the mutation?
+Undoing a user's action means reversing a mutation to app-db - un-mutating it.  If this happened `(dispatch [:delete-item 42])` and we want to undo it, we need to know how to reverse the mutation it caused.  But how? 
 
-In an OO system, you'd use the Command pattern to store the reverse of each mutation. You'd remember that the reverse action was to put an item back into a certain place. Of course, that's often not enough.  What happens if there were error states associated with the presence of that item. They would have to be remembered, and reinstated too, etc.  It can get complicated and fragile. 
+In an OO system, you'd use the Command pattern to store the reverse of each mutation. You'd remember that the reverse action for `(dispatch [:delete-item 42])` was to put a certain item back into a certain collection, at a certain place. Of course, that's often not enough.  What happens if there were error states associated with the presence of that item. They would have to be remembered, and reinstated too, etc.  It can get complicated and fragile. 
 
-Luckily our word is simpler. To reverse a mutation, we just need to reinstate the version of `app-db` which existed prior to the mutation occuring; prior to the event handler running. That's it. 
+Luckily, our word is simpler. To reverse a mutation, we just need to reinstate the version of `app-db` which existed prior to the mutation occurring; prior to the event handler running. That's it. 
 
 When the prior state is reinstated, the GUIs will rerender and, bingo, the app is back to where it was before the `(dispatch [:delete-item 42])` was processed. 
 
