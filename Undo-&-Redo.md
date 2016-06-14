@@ -99,6 +99,7 @@ How would we display a meaningful list? For example you might want to show:
   - changed background color
   - increased font size on title
   - deleted 4th item 
+  - etc
 
 re-frame has you covered. As you saw above, when you use `undoable` middleware, you can (optionally) provide a string "explanation" for the action being performed. re-frame remembers and manages these explanations for you, and can provide them via built-in subscriptions: 
 ```
@@ -121,42 +122,51 @@ Normally, `undoable` middleware is just given a static string like this:
 ```
   (undoable "change font size")
 ```
-but you can fancy if you want.  
+but you can get fancy if you want.  
 
 You can supply a function instead, and it will be called to generate the explanation.
 ```
-(undoable my-string-generator-fn)
+(undoable my-string-generating-fn)
 ```
-Your function will be called with arguments XXXX and is expected to return a string. 
+Your function will be called with arguments XXXX and it is expected to return a string explanation. 
 
-###  Not Everything Can Be Undone - Part I
+###  Not Everything Should Be Undone - Part I
 
-In my experience, you won't want every event handler to be `undoable`.  
+In my experience, you won't want every event handler to be `undoable`. 
 
-For example, `(dispatch [:undo])` itself should not be undoable. And when a handler causes an HTTP GET, and then another handler process the on-success, you'd probably only want the initial handler to be undoable, not the on-sucess handler. Etc. 
+For example, `(dispatch [:undo])` itself should not be undoable. And when a handler causes an HTTP GET, and then another handler processes the on-success result, you'd probably only want the initial handler to be undoable, not the on-success handler. Etc. To a user, the two step dispatch is one atomic operation and we only want to checkpoint app-db before the first. 
 
-Anyway, this is easy;  just don't put undoable middleware on handlers which which can't be undone. 
-
-
-###  Not Everything Can Be Undone - Part II
-
-`app-db` sometimes caches state from remote sources (databases?). This state can't be undone. 
+Anyway, this is easy;  just don't put undoable middleware on handlers which should be checkpoint. 
 
 
-### Configuration 
+###  Not Everything Should Be Undone - Part II
 
-XXX call 
+`app-db` can sometimes hold BOTH a cache of state from remote sources (databases?) AND some client-specific state. In such cases, you can't undo the cache.  The reomte source "owns" that state, and it isn't somethng that the user can undo. 
 
-### 
+Instead, you'd like to undo/redo one part of app-db - everything below a certain path, and leave the rest alone. 
 
+You only ever call this configuration function once, during startup:
+```
+(re-frame.core/set-undo-path!  [:some :path])
+```
 
+### Further Configuration 
 
+How many undo steps do you want to keep? Defaults to 50.
 
-### Cleaning Up
+Again, it is expected that you'd only ever call this configuration function once, during startup:
+```
+(re-frame.core/set-max-undos!  100)
+```
 
-In the UHE code we trigger an undo. We want the application to return to the last-known-good-state. 
+### App Triggered Undo
 
-But then we don't want that redo hanging around. 
+In our Unhandled Exception Handler, we trigger an undo. We want the application to return to the last-known-good-state. 
+
+But then we don't want a redo hanging around so we also do this: 
 ```
 (dispatch [:purge-redos])
 ```
+
+Not that we ship programs that EVER have exceptions, you understand. 
+
