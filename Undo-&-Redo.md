@@ -96,15 +96,13 @@ Some GUIs present to the user a list of their recent undoable actions, and allow
 
 How would we display a meaningful list? 
 
-First, you'd have to have a string description for each (undoable) action. For example you might want to show:
+First, you'd want a description for each (undoable) action. For example you might want to show:
   - added new item at the top
   - changed background color
   - increased font size on title
   - deleted 4th item 
 
-re-frame has you covered. As you saw above, when you use undoable middleware, you can (optionally) provide a string "explanation" for the action being performed. re-frame remembers and manages these explanations for you.
-
-A list of these explanations can be obtained via built-in subscriptions: 
+re-frame has you covered. As you saw above, when you use `undoable` middleware, you can (optionally) provide a string "explanation" for the action being performed. re-frame remembers and manages these explanations for you, and can provide them via built-in subscriptions: 
 ```
 ;; a vector of strings. Explanations ordered oldest to most recent
 (subscribe [:undo-explanations])  
@@ -127,11 +125,11 @@ Normally, undoable middleware is just given a static string like this:
 ```
 but you can fancy if you want.  
 
-You can supply a function
+You can supply a function instead, and it will be called to generate the explanation.
 ```
 (undoable my-string-generator-fn)
 ```
-Your function will be called with XXXX and is expected to return a string. 
+Your function will be called with arguments XXXX and is expected to return a string. 
 
 
 ### Configuration 
