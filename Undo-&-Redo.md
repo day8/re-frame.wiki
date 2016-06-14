@@ -6,7 +6,7 @@ re-frame comes with a built-in undo/redo facility.
 
 Event handlers cause change - they mutate `app-db`. Before an event handler runs, `app-db` is in one state, and after it has run `app-db` will be in a new state. 
 
-Undoing a user's action means reversing a mutation to app-db - un-mutating it.  If this happened `(dispatch [:delete-item 42])` and we want to undo it, we need to know how to reverse the mutation it caused.  But how? 
+Undoing a user's action means reversing a mutation to app-db - un-mutating it.  For example, if this happened `(dispatch [:delete-item 42])` and we want to undo it, we need to know how to reverse the mutation it caused.  But how? 
 
 In an OO system, you'd use the Command pattern to store the reverse of each mutation. You'd remember that the reverse action for `(dispatch [:delete-item 42])` was to put a certain item back into a certain collection, at a certain place. Of course, that's often not enough.  What happens if there were error states associated with the presence of that item. They would have to be remembered, and reinstated too, etc.  It can get complicated and fragile. 
 
