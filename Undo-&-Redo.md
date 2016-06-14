@@ -92,7 +92,7 @@ Using these built in features, here's how an undo button might be coded:
 
 Sometimes buttons are not enough, and a more sophisticated user experience is needed. 
 
-Some GUIs present to the user a list of their recent undoable actions, allow them to navigate this list, and then choose "a certain point in time" by clicking somewhere in the list. If they clicked 5 actions back in the list, then that will involve 5 undos. 
+Some GUIs present to the user a list of their recent undoable actions, allow them to navigate this list, and then choose "a point in time" to which they'd like to undo, by clicking somewhere in the list. If they clicked 5 actions back in the list, then that will involve 5 undos. 
 
 How would we display a meaningful list? For example you might want to show:
   - added new item at the top
