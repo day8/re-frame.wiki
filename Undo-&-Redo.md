@@ -23,9 +23,9 @@ So, in summary, to create an undoable event:
 
 ### Won't that Be Expensive?
 
-Won't this business about "saving copies of `app-db`" take a lot of RAM?  What happens if the user has performed 50 undoable actions?  I'd need 50 copies of app-db saved away, covering those last 50 actions. Yikkes. 50 copies.
+Won't this business about "saving copies of `app-db`" take a lot of RAM?  What if the user has performed 50 undoable actions?  I'd need 50 copies of app-db saved away! Yikkes.
 
-It turns out this is unlikely to be a problem.  The value in `app-db` is a map, which is an immutable data structure. When an immutable data structure is changed (mutated), it shares as much state as possible with the previous version of itself via the magic of "structural sharing".  Under the covers, our 50 copies will be sharing a lot of state because they are 50 incremental revisions of the same map. 
+It turns out this is unlikely to be a problem.  The value in `app-db` is a map, which is an immutable data structure. When an immutable data structure is changed (mutated), it shares as much state as possible with the previous version of itself via "structural sharing".  Under the covers, our 50 copies will be sharing a lot of state because they are 50 incremental revisions of the same map. 
 
 So, no!, the 50 copies is unlikely to be very expensive. (Unless you replace huge swathes of app-db with each action)
 
@@ -40,13 +40,15 @@ You use `re-frame.core/undoable` middleware on the event handlers whose actions 
   (fn [db [_]] ...))
 ```
 
-That's it. The `undoable` middleware saves (checkpoints) the current state of `app-db` BEFORE the event handler runs. As a result the mutations it performs are easily undone. 
+That's it. 
+
+The `undoable` middleware saves (checkpoints) the current state of `app-db` BEFORE the event handler runs. As a result the mutations it performs are easily undone. 
 
 ### Widgets
 
 There's going to be widgets, right?  There's got to be a way for the user to undo and redo. How do I write these widgets?  
 
-To make it easier, let's assume our widgets are buttons:  an undo button, and a redo button. 
+Initially, to make it easier, let's assume our widgets are simple buttons:  an undo button, and a redo button. 
 
 These two buttons must be disabled if there's nothing to redo, or undo.  And, should the user click one of them, we need a way to cause the undo or redo to happen. 
 
@@ -95,14 +97,14 @@ Some GUIs present to the user a list of their recent undoable actions, and allow
 How would we display a meaningful list? 
 
 First, you'd have to have a string description for each (undoable) action. For example you might want to show:
-  - added new item atthe top
+  - added new item at the top
   - changed background color
   - increased font size on title
   - deleted 4th item 
 
-re-frame has you covered. As you saw above, when you use undoable middleware, you can (optionally) provide a string "explanation" for the action being performed. 
+re-frame has you covered. As you saw above, when you use undoable middleware, you can (optionally) provide a string "explanation" for the action being performed. re-frame remembers and manages these explanations for you.
 
-Then, a list of these explanations can be obtained via built-in subscriptions: 
+A list of these explanations can be obtained via built-in subscriptions: 
 ```
 ;; a vector of strings. Explanations ordered oldest to most recent
 (subscribe [:undo-explanations])  
@@ -111,7 +113,7 @@ Then, a list of these explanations can be obtained via built-in subscriptions:
 (subscribe [:redo-explanations])
 ```
 
-If the user chooses to undo multiple actions in one go, notice that you can supply a number parameter in these events:
+If the user chooses to undo multiple actions in one go, notice that you can supply a integer parameter in these events:
 ```
 (dispatch [:undo 10])   ;; undo 10 actions 
 (dispatch [:redo 10])   ;; redo 10 actions 
@@ -125,11 +127,11 @@ Normally, undoable middleware is just given a static string like this:
 ```
 but you can fancy if you want.  
 
-You can supply a function.  
+You can supply a function
 ```
 (undoable my-string-generator-fn)
 ```
-XXX 
+Your function will be called with XXXX and is expected to return a string. 
 
 
 ### Configuration 
