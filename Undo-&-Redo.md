@@ -4,7 +4,7 @@ re-frame comes with a built-in undo/redo facility.
 
 ### On Mutations And Undoing
 
-Event handlers cause change - they mutate `app-db`. Before an event handler runs, `app-db` is in one state, and after it has run `app-db` will be in a new state. 
+Event handlers cause change - they mutate `app-db`. Before an event handler runs, `app-db` is in one state and, after it has run, `app-db` will be in a new state. 
 
 Undoing a user's action means reversing a mutation to `app-db`.  For example, if this happened `(dispatch [:delete-item 42])` we'd need to know how to reverse the mutation it caused.  But how? 
 
