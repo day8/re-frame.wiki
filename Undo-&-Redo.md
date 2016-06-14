@@ -88,15 +88,13 @@ Using these built in features, here's how an undo button might be coded:
         :on-click #(dispatch [:undo]) }]])))   ;; clicking will undo the latest action   
 ```
 
-### Navigating Undos
+### Undo Navigating 
 
 Sometimes buttons are not enough, and a more sophisticated user experience is needed. 
 
-Some GUIs present to the user a list of their recent undoable actions, and allow them to navigate this list, and then choose to undo all the way back to "a certain point in time" by clicking somewhere in the list. If they clicked 5 actions back in the list, then that will involve 5 undos. 
+Some GUIs present to the user a list of their recent undoable actions, allow them to navigate this list, and then choose "a certain point in time" by clicking somewhere in the list. If they clicked 5 actions back in the list, then that will involve 5 undos. 
 
-How would we display a meaningful list? 
-
-First, you'd want a description for each (undoable) action. For example you might want to show:
+How would we display a meaningful list? For example you might want to show:
   - added new item at the top
   - changed background color
   - increased font size on title
@@ -119,7 +117,7 @@ If the user chooses to undo multiple actions in one go, notice that you can supp
 
 ### Fancy Explanations
 
-Normally, undoable middleware is just given a static string like this:
+Normally, `undoable` middleware is just given a static string like this:
 ```
   (undoable "change font size")
 ```
@@ -131,6 +129,19 @@ You can supply a function instead, and it will be called to generate the explana
 ```
 Your function will be called with arguments XXXX and is expected to return a string. 
 
+###  Not Everything Can Be Undone - Part I
+
+In my experience, you won't want every event handler to be `undoable`.  
+
+For example, `(dispatch [:undo])` itself should not be undoable. And when a handler causes an HTTP GET, and then another handler process the on-success, you'd probably only want the initial handler to be undoable, not the on-sucess handler. Etc. 
+
+Anyway, this is easy;  just don't put undoable middleware on handlers which which can't be undone. 
+
+
+###  Not Everything Can Be Undone - Part II
+
+`app-db` sometimes caches state from remote sources (databases?). This state can't be undone. 
+
 
 ### Configuration 
 
@@ -138,8 +149,6 @@ XXX call
 
 ### 
 
-
-In my experience, you won't want every event handler to be `undoable`.  But that's easy. Just don't add `undoable` middleware on those event handlers.  This gives you flexible, low level control over what is, and isn't, undoable.
 
 
 
