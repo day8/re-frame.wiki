@@ -10,24 +10,24 @@ Undoing a user's action means reversing a mutation to app-db - un-mutating it.  
 
 In an OO system, you'd use the Command pattern to store the reverse of each mutation. You'd remember that the reverse action for `(dispatch [:delete-item 42])` was to put a certain item back into a certain collection, at a certain place. Of course, that's often not enough.  What happens if there were error states associated with the presence of that item. They would have to be remembered, and reinstated too, etc.  It can get complicated and fragile. 
 
-Luckily, our word is simpler. To reverse a mutation, we just need to reinstate the version of `app-db` which existed prior to the mutation occurring; prior to the event handler running. That's it. 
+Luckily, our world is simpler. To reverse a mutation, we just need to reinstate the version of `app-db` which existed prior to the mutation occurring; prior to the event handler running. That's it. 
 
 When the prior state is reinstated, the GUIs will rerender and, bingo, the app is back to where it was before the `(dispatch [:delete-item 42])` was processed. 
 
 So, in summary, to create an undoable event:
   1. immediately before the event handler runs, we save a copy of what's in `app-db`
   2. run the event handler, presumably causing mutations to `app-db`
-  3. later, if we need to undo this event, we simply reinstate the saved-away `app-db` state.
+  3. later, if we need to undo this event, we reinstate the saved-away `app-db` state.
 
 ### Won't that Be Expensive?
 
-Wait on! 
+Hey, wait on! 
 
 Won't this business about "saving copies of `app-db`" take a lot of RAM?  What happens if the user has performed 50 undoable actions?  I'd need 50 copies of app-db saved away, covering those last 50 actions. Yikkes. 50 copies.
 
-It turns out this is unlikely to be a problem.  The value in `app-db` is a map, which is an immutable data structure. When an immutable data structure is changed, it shares as much state as possible with the previous version of itself via a method called "structural sharing".  Under the covers, our 50 copies will be sharing a lot of state because they are 50 incremental revisions of the same map. 
+It turns out this is unlikely to be a problem.  The value in `app-db` is a map, which is an immutable data structure. When an immutable data structure is changed (mutated), it shares as much state as possible with the previous version of itself via the magic of "structural sharing".  Under the covers, our 50 copies will be sharing a lot of state because they are 50 incremental revisions of the same map. 
 
-So, no!, the 50 copies is unlikely to be very expensive. 
+So, no!, the 50 copies is unlikely to be very expensive. (Unless you replace huge swathes of app-db with each action)
 
 ### Just Tell Me How To Do It
 
@@ -44,9 +44,11 @@ That's it. The `undoable` middleware saves (checkpoints) the current state of `a
 
 ### Widgets
 
-There's going to be widgets, right?  There's got to be a way for the user to undo and redo. I'm thinking of buttons:  an undo button, and a redo button, although perhaps you'd prefer equivalent menu items.  Something. But let's assume buttons.
+There's going to be widgets, right?  There's got to be a way for the user to undo and redo. How do I write these widgets?  
 
-And these two buttons must be disabled if there's nothing to redo, or undo.  And, if the user clicks one of them, we need a way to cause the undo or redo to happen. 
+So, let's assume our widgets are buttons:  an undo button, and a redo button. 
+
+These two buttons must be disabled if there's nothing to redo, or undo.  And, should the user click one of them, we need a way to cause the undo or redo to happen. 
 
 ### Disabling The Buttons
 
@@ -62,7 +64,7 @@ These subscriptions, supplied by re-frame, allow you to disable/enable your butt
 
 ### Button click 
 
-When one of these buttons gets clicked, you'll be dispatching one of these: 
+When one of the buttons gets clicked, you'll be dispatching one of these: 
 ```
 (dispatch [:undo])  
 (dispatch [:redo]) 
@@ -72,7 +74,7 @@ Just to be clear: handlers for these events are already written. You just use th
 
 ### The Result
 
-Here's how an undo button might be coded:
+Using these built in features, here's how an undo button might be coded:
 ```
 (defn undo-button 
   []
