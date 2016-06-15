@@ -54,7 +54,7 @@ Initially, to make it easier, let's assume our widgets are simple buttons:  an u
 
 
 
-#### Disabling The Buttons
+##### Disabling The Buttons
 
 Our two buttons should be disabled if there's nothing to redo, or undo. To help, re-frame provides two subscriptions:
 ```
@@ -65,7 +65,7 @@ Our two buttons should be disabled if there's nothing to redo, or undo. To help,
 (subscribe [:redos?])   
 ```
 
-#### Button click 
+##### Button click 
 
 And when our two buttons get clicked, how do we make it happen?  re-frame provides handlers for these two built in events: 
 ```
@@ -73,7 +73,7 @@ And when our two buttons get clicked, how do we make it happen?  re-frame provid
 (dispatch [:redo]) 
 ```
 
-#### The Result
+##### The Result
 
 Using these built in features, here's how an undo button might be coded:
 ```
@@ -87,7 +87,7 @@ Using these built in features, here's how an undo button might be coded:
         :on-click #(dispatch [:undo]) }]])))  ;; clicking will undo the latest action   
 ```
 
-### Undo Navigating 
+### Navigating Undos7
 
 Sometimes buttons are not enough, and a more sophisticated user experience is needed. 
 
