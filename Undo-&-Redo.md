@@ -52,12 +52,11 @@ There's going to be widgets, right?  There's got to be a way for the user to und
 
 Initially, to make it easier, let's assume our widgets are simple buttons:  an undo button, and a redo button. 
 
-These two buttons must be disabled if there's nothing to redo, or undo.  And, should the user click one of them, we need a way to cause the undo or redo to happen. 
 
-### Disabling The Buttons
 
-These subscriptions, supplied by re-frame, allow you to disable/enable your buttons appropriately. 
+#### Disabling The Buttons
 
+Our two buttons should be disabled if there's nothing to redo, or undo. To help, re-frame provides two subscriptions:
 ```
 ;; Boolean. Is there anything to undo?
 (subscribe [:undos?])   
@@ -66,17 +65,15 @@ These subscriptions, supplied by re-frame, allow you to disable/enable your butt
 (subscribe [:redos?])   
 ```
 
-### Button click 
+#### Button click 
 
-When one of the buttons gets clicked, you'll be dispatching one of these: 
+And when our two buttons get clicked, how do we make it happen?  re-frame provides handlers for these two built in events: 
 ```
 (dispatch [:undo])  
 (dispatch [:redo]) 
 ```
 
-Just to be clear: handlers for these events are already written. You just use them.
-
-### The Result
+#### The Result
 
 Using these built in features, here's how an undo button might be coded:
 ```
