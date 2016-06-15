@@ -10,11 +10,13 @@ Undoing a user's action means reversing a mutation to `app-db`.  For example, if
 
 In an OO system, you'd use the Command Pattern to store the reverse of each mutation. You'd remember that the reverse action for `(dispatch [:delete-item 42])` was to put a certain item back into a certain collection, at a certain place. Of course, that's often not enough.  What happens if there were error states associated with the presence of that item. They would have to be remembered, and reinstated too, etc.  There can be a fragile conga line of dependencies.
 
-Luckily, our re-frame world is more simple than that. First, all the state is in one place (not distributed!). Second, **to reverse a mutation, we need only reinstate the version of `app-db` which existed prior to the mutation occurring**; prior to the event handler running. That's it. Holus bolus we step the application state back one event.
+Luckily, our re-frame world is more simple than that. First, all the state is in one place (not distributed!). Second, **to reverse a mutation, we need only reinstate the version of `app-db` which existed prior to the mutation occurring**; prior to the event handler running. 
+
+That's it. Holus-Bolus we step the application state back one event.
 
 When the prior state is reinstated, the GUIs will rerender and, bingo, the app is back to where it was before the `(dispatch [:delete-item 42])` was processed. 
 
-Because the action is "Holus-bolus" we are reinstating all derivative (conga line) state too, like calculated errors etc. 
+Because the action is Holus-Bolus we are reinstating all derivative (conga line) state too, like calculated errors etc. 
 
 So, in summary, to create an undoable event:
   1. immediately before the event handler runs, we save a copy of what's in `app-db`
