@@ -83,7 +83,7 @@ Using these built in features, here's how an undo button might be coded:
      (fn []
        [:input {:type "button" 
         :value "undo"
-        :disabled  (empty? @undos?)
+        :disabled  (not @undos?)
         :on-click #(dispatch [:undo]) }]])))  ;; clicking will undo the latest action   
 ```
 
