@@ -100,7 +100,7 @@ How would we display a meaningful list? For example you might want to show:
   - deleted 4th item 
   - etc
 
-re-frame has you covered. As you saw above, when you use `undoable` middleware, you can (optionally) provide a string "explanation" for the action being performed. re-frame remembers and manages these explanations for you, and can provide them via built-in subscriptions: 
+As you saw above, when you use `undoable` middleware, you can (optionally) provide a string "explanation" for the action being performed. re-frame remembers and manages these explanations for you, and can provide them via built-in subscriptions: 
 ```
 ;; a vector of strings. Explanations ordered oldest to most recent
 (subscribe [:undo-explanations])  
