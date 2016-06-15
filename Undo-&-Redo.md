@@ -27,9 +27,9 @@ So, in summary, to create an undoable event:
 
 Won't "saving copies of `app-db`" take a lot of RAM?  If the user has performed 50 undoable actions,  I'd need 50 copies of app-db saved away! Yikkes.
 
-It turns out this is unlikely to be a problem.  The value in `app-db` is a map, which is an immutable data structure. When an immutable data structure is changed (mutated), it shares as much state as possible with the previous version of itself via "structural sharing".  Under the covers, our 50 copies will be sharing a lot of state because they are 50 incremental revisions of the same map. 
+This is unlikely to be a problem.  The value in `app-db` is a map, which is an immutable data structure. When an immutable data structure is changed (mutated), it shares as much state as possible with the previous version of itself via "structural sharing".  Under the covers, our 50 copies will be sharing a lot of state because they are 50 incremental revisions of the same map. 
 
-So, no!, the 50 copies is unlikely to be very expensive. (Unless you replace huge swathes of app-db with each action)
+So, no, storing 50 copies is unlikely to be expensive. (Unless you replace huge swathes of app-db with each action)
 
 ### Just Tell Me How To Do It
 
