@@ -87,11 +87,11 @@ Using these built in features, here's how an undo button might be coded:
         :on-click #(dispatch [:undo]) }]])))  ;; clicking will undo the latest action   
 ```
 
-### Navigating Undos7
+### Navigating Undos
 
 Sometimes buttons are not enough, and a more sophisticated user experience is needed. 
 
-Some GUIs present to the user a list of their recent undoable actions, allow them to navigate this list, and then choose "a point in time" to which they'd like to undo, by clicking somewhere in the list. If they clicked 5 actions back in the list, then that will involve 5 undos. 
+Some GUIs present to the user a list of their recent undoable actions, allow them to navigate this list, and then choose "a point in time" within these undos to which they'd like to undo. If they clicked 5 actions back in the list, then that will involve 5 undos. 
 
 How would we display a meaningful list? For example you might want to show:
   - added new item at the top
@@ -140,9 +140,9 @@ Anyway, this is easy;  just don't put undoable middleware on event handlers whic
 
 ###  Not Everything Should Be Undone - Part II
 
-`app-db` can sometimes hold BOTH a cache of state from remote sources (databases?) AND some client-specific state. In such cases, you don't want to undo the state in the cache. The remote source "owns" that state, and it isn't something that the user can undo. 
+`app-db` can sometimes hold BOTH a cache of state from remote sources (databases?) AND some local client-specific state. In such cases, you don't want to undo the state in the cache. The remote source "owns" that state, and it isn't something that the user can undo. 
 
-Instead, you'd like to undo/redo one part of app-db - everything below a certain path - and leave the rest alone. 
+Instead, you'd like to undo/redo the "local" part of app-db - everything below a certain path - and leave the rest alone. 
 
 You only ever call this configuration function once, during startup:
 ```
@@ -160,13 +160,17 @@ Again, it is expected that you'd only ever call this configuration function once
 
 ### App Triggered Undo
 
-In our Unhandled Exception Handler, we trigger an undo. We want the application to return to the last-known-good-state. 
+In our Unhandled Exception Handler, we trigger an undo:
+```
+(dispatch [:undo])
+```
+We want the application to return to the last-known-good-state. Potentially from there, the user can continue on. 
 
-But then we don't want a redo hanging around so we also do this: 
+But we don't want a redo hanging around so we also do this: 
 ```
 (dispatch [:purge-redos])
 ```
 
-Not that we ever ship programs that have exceptions, you understand. 
+Not that we ever ship programs that suffer exceptions, you understand. 
 
 
