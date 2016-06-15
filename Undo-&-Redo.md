@@ -79,12 +79,12 @@ Using these built in features, here's how an undo button might be coded:
 ```
 (defn undo-button 
   []
-   (let [undos?  (subscribe [:undos?])]       ;; only enable the button when there's undos
+   (let [undos?  (subscribe [:undos?])]      ;; only enable the button when there's undos
      (fn []
        [:input {:type "button" 
         :value "undo"
         :disabled  (empty? @undos?)
-        :on-click #(dispatch [:undo]) }]])))   ;; clicking will undo the latest action   
+        :on-click #(dispatch [:undo]) }]])))  ;; clicking will undo the latest action   
 ```
 
 ### Undo Navigating 
