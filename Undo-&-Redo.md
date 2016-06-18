@@ -160,17 +160,25 @@ Again, it is expected that you'd only ever call this configuration function once
 
 ### App Triggered Undo
 
-In our Unhandled Exception Handler, we trigger an undo:
+Apparently, some get their Unhandled Exception Handler to trigger an undo:
 ```
 (dispatch [:undo])
 ```
-We want the application to return to the last-known-good-state. Potentially from there, the user can continue on. 
+They want their application to step back to the last-known-good state. Potentially from there, the user can continue on. 
 
-But we don't want a redo hanging around so we also do this: 
+Of course, my programs never exception, so I don't need to worry about all this. 
+
+I've also heard it said that some do this straight after the undo: 
 ```
 (dispatch [:purge-redos])
 ```
+because they want to get rid for the redo caused by the undo. 
 
-Not that we ever ship programs that suffer exceptions, you understand. 
+Or, so they say.
+
+
+
+
+
 
 
