@@ -1,23 +1,25 @@
-> This document is a work in progress. 
 
-> This document describes features in the upcoming v0.8.0 release of re-frame.
 
-This page will show you how to implement side-effecting event 
-handlers. 
+> This page describes features in the upcoming v0.8.0 release of re-frame.
 
-You'll also get insight into how you might use alternatives to `app-db`, like DataScript.
+This is a tutorial which will show you how to implement side-effecting event 
+handlers in a pure way.
 
-### The Great Unwashed
+In the process, because of the explanations given, you'll also get insight 
+into how you might use an alternatives to `app-db`, like a DataScript database.
+
+### Straying 
 
 Not all event handlers are pure. Most are, but there'll always be some that need to side-effect. 
 
-Impure handlers create problems when it comes to testing, event replay-ablity, etc. So, 
-we want to avoid them.
+But side-effecting handlers are problematic, so we'd like to know a way to avoid them. 
 
 
 ### Species Of Handler
 
-First, the good - we register a pure event handler:
+First, the good. 
+
+Here we register a pure event handler:
 ```clj
 (register-handler
    :my-event
@@ -25,64 +27,63 @@ First, the good - we register a pure event handler:
        (assoc db :flag true)))
 ```
 
-This event handler is passed values, returns values. No side effects. Lovely.
+The event handler registered here is passed values, returns a value. No side-effects.
 
-Now the bad. 
+Now to the bad. 
 
 This handler is not pure: 
 ```clj
 (register-handler
    :my-event
    (fn [db [_ a]]
-       (dispatch [:do-something-else 3])    ;; oops, side effect
+       (dispatch [:do-something-else 3])    ;; oops, side-effect
        (assoc db :flag true)))
 ```
 It is passed values, returns a value. But... it 
-has side effects. That `dispatch` queues up another event to be processed. It changes the world. 
+has a side-effect. That `dispatch` queues up another event to be processed. It changes the world. 
 
-This is not pure either: 
+And, this is not pure either: 
 ```clj
 (register-handler
    :my-event
    (fn [db [_ a]]
-       (GET "http://json.my-endpoint.com/blah"   ;; dirty great big side effect
+       (GET "http://json.my-endpoint.com/blah"   ;; dirty great big side-effect
             {:handler       #(dispatch [:process-response %1])
              :error-handler #(dispatch [:bad-response %1])})  
        (assoc db :flag true)))
 ```
-This will work.  But again, there are side effects.
+Sure, this approach works. But that dirty great big side-effect doesn't come for free. 
 
 ### Why Is This bad, Again?
 
-It is bad in theory, and irritating in practice.
-
+Both of those impure event handlers work.  So what's the problem? 
+ 
 In theory, a re-frame application proceeds like this:
 
 > at any one time, the value in app-db is the result of performing a reduce over the entire 
 > collection of events dispatched in the app up until that time. The combining 
 > function for this reduce is the set of event handlers.
   
-But this assumes pure handlers. If the handlers have side effect (like HTTP GETs), then 
-you can't just replay a recorded collection of events and end up in a certain place. The 
-neatness of the model goes out the window. 
+A collection of events is replayable and that's a dream for debugging. But this 
+assumes pure handlers. If the handlers have side-effects (like HTTP GETs), then 
+you can't just replay a recorded collection of events and get the original outcome.
 
-This theoretical problem, tends to ooze through in other practical ways. For example, 
-it is hard to test side effecting handlers. Did the handler HTTP Get to the right URL?  
-Did it dispatch the right event? Awkward.   
+And it is hard to test these impure handlers. Did the handler HTTP Get to the right URL?  
+Did it dispatch the right event? Awkward.
 
-The whole thing is like an irritating pebble in your shoe.  It isn't a disaster, 
-but it is untidy. We want better. 
+So, you develop a small collection of irritating paper cuts. It isn't a disaster, 
+but we'd like better.  
 
 
-### Why Aren't They All Pure?
+### So, Why Aren't They Pure?
 
 Certain  handlers simply can't do their 
-job unless they can cause a side effect.  There's not a lot of getting around that.
+job unless they can cause a side-effect.  There's not a lot of getting around that.
 
 So, end of story?  No solution?
 
-Well, it turns out there is a solution.  There is a way to create pure handlers 
-which **cause** effects, without actually **doing** the side effects.
+Well, it turns out there is a solution.  There is a way to create pure event handlers 
+which **cause** effects, without actually **doing** the side-effects.
 
 
 ### Pure, Really?
@@ -95,12 +96,12 @@ Above, I claimed that this `fn` event handler was pure:
        (assoc db :flag true)))
 ```
 
-Takes a `db` value, returns a `db` value. No side effects. Pure!
+Takes a `db` value, returns a `db` value. No side-effects. Pure!
 
 All true, but ... this purity is only possible because OTHER parts of re-frame are doing 
-the necessary side effecting.  
+the necessary side-effecting.  
 
-Wait.  What "necessary side effecting"?
+Wait.  What "necessary side-effecting"?
 
 We'll, `app-db` is a ratom (containing application state) and it has to be updated, right, 
 with the value returned by the handler. Here's the sequence carried out by 
@@ -110,8 +111,8 @@ re-frame for each event which is handled:
   3. capture the amended return value, and 
   4. use `reset!` to store the amended value back into `app-db`.
 
-So, you get to write a pure function because re-frame looks after the necessary 
-side effect on `app-db`.
+So, you only get to write a pure function because re-frame looks after the necessary 
+side-effect on `app-db`.
 
 ### Et tu, React?
 
@@ -124,7 +125,7 @@ You write a nice pure component:
   [:div "Hello " name])
 ```
 and behind the scenes, React makes it happen, by mutating the DOM for you. It too is looking 
-after the necessary side effects.
+after the necessary side-effects.
 
 ### Pattern Details
 
@@ -134,26 +135,26 @@ to the DOM.
 
 Plus, notice that the description is declarative. We don't tell React how to do it.
 
-Plus, notice that it is data. It returns vectors and maps.
+Plus, notice that it is data. Hiccup is just vectors and maps.
 
-This is a big concept.  There's just no getting away from certain side effects, right?  But we can 
-program via pure functions which **describe side effects, declaratively, in data** and 
+This is a big concept.  There's just no getting away from certain side-effects, right?  But we can 
+program via pure functions which **describe side-effects, declaratively, in data** and 
 let the backing framework look after making them happen. Efficiently. Discreetly. 
 
 You are already using this technique.  We now just need to use it to solve the 
-side effecting handler problem.
+side-effecting handler problem.
 
 ### Back To Event Handlers
 
 So, how would it 
-look if event handlers returned side effects, declaratively, in data?
+look if event handlers returned side-effects, declaratively, in data?
 
 Here is an inpure handler:   
 ```clj
 (register-handler
    :my-event
    (fn [db [_ a]]
-       (dispatch [:do-something-else 3])    ;; Ekkk, side effect
+       (dispatch [:do-something-else 3])    ;; Ekkk, side-effect
        (assoc db :flag true)))
 ```
 
@@ -162,18 +163,18 @@ Here is the pure way:
 (register-handler
    :my-event
    (fn [db [_ a]]
-      {:db  (assoc db :flag true)          ;; side effect we want on db
-       :dispatch [:do-something-else 3]})) ;; side effect from dispatching
+      {:db  (assoc db :flag true)          ;; side-effect we want on db
+       :dispatch [:do-something-else 3]})) ;; side-effect from dispatching
 ```
 The handler is returning a data structure which describes two side-effects:
   1. update app-db with this new `db` value
   2. dispatch an event
 
-The impure handler **caused** a `dispatch` side effect, and the pure handler **describes** 
-a `dispatch` side effect.
+The impure handler **caused** a `dispatch` side-effect, and the pure handler **describes** 
+a `dispatch` side-effect.
 
 For the moment, we just trust that the framework/context can perform the 
-described side effects. More on that soon.
+described side-effects. More on that soon.
 
 ### Another Example?
 
@@ -182,7 +183,7 @@ The impure way:
 (register-handler
    :my-event
    (fn [db [_ a]]
-       (GET "http://json.my-endpoint.com/blah"   ;; dirty great big side effect
+       (GET "http://json.my-endpoint.com/blah"   ;; dirty great big side-effect
             {:handler       #(dispatch [:process-response %1])
              :error-handler #(dispatch [:bad-response %1])})  
        (assoc db :flag true)))
@@ -200,8 +201,8 @@ the pure way:
         :db   (assoc db :flag true)}))
 ```
 
-Again, the old way **causes** a side effect (Booo!) and the new way **describes**, declaratively,
-in data, the side effects required (Yaaa!). 
+Again, the old way **causes** a side-effect (Booo!) and the new way **describes**, declaratively,
+in data, the side-effects required (Yaaa!). 
 
 ### Re-imagining `db`
 
@@ -212,15 +213,15 @@ Above, I proposed this event handler:
 (register-handler
    :my-event
    (fn [db [_ a]]
-      {:db  (assoc db :flag true)          ;; side effect we want on db
-       :dispatch [:do-something-else 3]})) ;; side effect from dispatching
+      {:db  (assoc db :flag true)          ;; side-effect we want on db
+       :dispatch [:do-something-else 3]})) ;; side-effect from dispatching
 ```
 
 I'd now like to change the name of the first handler argument from `db` to `world`, 
-and give it this structure `{:db db}`.  Ie. the argument is now a map, and the 
+and pass in this structure `{:db db}`.  Ie. the argument is now a map, and the 
 key `:db` has the value in  `app-db`.  
 
-Now we rewrite our handler like this:
+So, we rewrite our handler like this:
 ```clj
 (register-handler
    :my-event
@@ -240,7 +241,7 @@ or maybe like this (shrug):
 ```
 
 View it like this, `world` is the initial "state of the world". And the handler returns
-the side effects required to create the new world.  
+the side-effects required to create the new world.  
 
 ### The Input World
 
@@ -275,13 +276,13 @@ it to the event handler as the first argument** and then, after the handler retu
   
 So, here's the plan.  We're going to keep `pure` exactly where it is ... after all most handlers are indeed pure.  
 
-But, when we are writing a side effecting handler, we're going to add another middleware to the stack
+But, when we are writing a side-effecting handler, we're going to add another middleware to the stack
 for that particular handler.  We're going to call this new middleware `fx` (oh yeah, geddit, effects).
  
 The job of `fx` is two fold:
   1.  It will change the world from `db` to `{:db db}` . This is what the rest of the 
       stack will see, including the handler being registered. 
-  2.  After the handler has run, it will action the side effects requested 
+  2.  After the handler has run, it will action the side-effects requested 
       by the event handler.  
       
 Here is an initial sketch of `fx` in code:
@@ -292,15 +293,15 @@ Here is an initial sketch of `fx` in code:
     [db event-vec]
     (let [world   {:db db}                 ;; world was `db`, make it `{:db db}` 
           result (handler world event-vec)] ;; call the event handler with world
-       ; HERE IS WHERE WE ACTION THE SIDE EFFECTS IN result
+       ; HERE IS WHERE WE ACTION THE SIDE-EFFECTS IN result
       (:db result))))
 ```
 If you don't understand any of this middleware stuff, don't worry too much. 
 
 Just know that we now have to solve a problem.  It is down to this `fx` 
-wrapper to action the side effects provided by the handler.
+wrapper to action the side-effects provided by the handler.
 
-The handler returns something like:
+The handler might return something like:
 ```
 {:db  X
  :http  Y
@@ -312,21 +313,19 @@ what about `:http` abd `:dispatch`.  And what if we got something unknown like `
   
 How?
 
+### Actioning side-effects  
 
-### Actioning Side Effects  
+So this is the interesting bit. 
   
-There's two options I can see:
-  - make `fx` more capable and have it know how to do the side effects (via a registration scheme described below)
-  - do all side effect via middleware. Keep `fx` simple. 
+There's two options:
+  - make `fx` more capable and have it know how to do the side-effects (via a registration scheme described below)
+  - keep `fx` simple and do all side-effect via middleware.  
 
-But how to write this `effects` middleware?  How can `effects` turn descriptions 
-of side effects into real side effects?  
-
-The solution has to be extensible and swapable.
+Whatever solution we create has to be both extensible and swapable.
 
 #### Extensible
  
-Here's some candidate side effects:
+Here's some candidate side-effects:
   - dispatch 
   - flush-dom  (force dom writes)
   - undo
@@ -335,18 +334,18 @@ Here's some candidate side effects:
   - http get or post
   - cookies
   
-But this list is not definitive. Your app may need others. 
-So, the mechanism `effects'` uses for knowing about and handing side effects 
+But this list is open ended. Your app may need others. 
+So, the mechanism `fx` uses for knowing about, and handing, side-effects 
 will have to be extensible.  Plugable.
 
-When `effects` finds that the returned map has an `:http` key, it need to 
-look up the Side Effect Handler which can cause that to happen.  
+When `fx` finds that the returned map has an `:http` key, it needs to 
+look up the side-effect Handler which can cause that to happen.  
 
-So there will be a way for apps to register Side Effect Handlers. 
+So there will be a way for apps to register side-effect Handlers. 
 
-Register a function to handle the side effect `:http`. Ie. if the event handler
+Register a function to handle the side-effect `:http`. Ie. if the event handler
 returns a map containing an `:http` key, then this function is registered to 
-too process that side effect (using the information within that sub tree). 
+too process that side-effect (using the information within that sub tree). 
 ```clj
 (register-effect-handler
    :http
@@ -360,27 +359,20 @@ There might be standard effect handlers provided. But writeyour own.
                   
 #### Swapable
 
-Sometimes you don't want the side effects to happen.  Sometimes, if you are
-testing or tracking down a bug, by replaying events, you don't want the \
-database mutation side effects to actually run.
+Sometimes you don't want the side-effects to happen.  Sometimes, if you are
+testing or tracking down a bug, by replaying events, you don't want the 
+database mutation side-effects to actually run.
   
-So you need a way to switch side effect instructions into noops.  And then 
+So you need a way to switch side-effect instructions into noops.  And then 
 back again into being performed. 
 
-####  Ordering Of Effects? 
-
-XXX undo should come before reset db
 XXX how would you do multiple GET ?  Give a vector I guess
   
 ###  Summary:
 
-So we're going to need a new bit of middleware, called `effects`. 
+So we're going to need a new bit of middleware, called `fx`. 
 
 We're going to need a new 
-
-
-
-
 
 
 
