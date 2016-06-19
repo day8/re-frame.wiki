@@ -243,7 +243,7 @@ or maybe like this (shrug):
    (fn [world [_ a]]    ;; world, not db as parameter 
      (-> world            ;; world is {:db db}
        (assoc-in [:db :flag]  true)         
-       (assoc-in [:db :dispatch] [:do-something-else 3]))))
+       (assoc-in [:dispatch] [:do-something-else 3]))))
 ```
 
 View it like this, `world` is the initial "state of the world". And the handler returns
