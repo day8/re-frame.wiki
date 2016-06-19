@@ -1,5 +1,5 @@
 > This page describes features which may appear in the upcoming v0.8.0 release of re-frame.
-> Comment and discussion on this feature is happening here:  https://github.com/Day8/re-frame/issues/174 
+> Comment and discussion on this feature is [happening here](https://github.com/Day8/re-frame/issues/174).
 > Please feel free to correct any typos and mistakes. Thanks.
 
 This tutorial shows you how to implement pure event handlers that 
