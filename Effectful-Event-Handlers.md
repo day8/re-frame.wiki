@@ -345,7 +345,7 @@ or maybe we'll create a new registration function which adds it automatically
       :dispatch [:do-something-else 3]}))
 ```
 
-Aside: The name `io` is clearly a nod towards Haskell. The language. Not James Haskell, the current  
+Aside: The name `io` is clearly a nod towards Haskell. The language. Not James Haskell, the current
 English openside breakaway in Rugby, who I often claim is functional but lazy. My Rugby 
 friends have no idea what I'm talking about - "Mike, you're being too harsh. 
 He's in career best form". Perls before swine.  Anyway, I almost called it `fx`.  Your preference?
