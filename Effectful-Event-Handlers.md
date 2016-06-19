@@ -69,7 +69,7 @@ And, it is hard to test these impure handlers. Did the handler GET the right URL
 Did it dispatch the right event?  Now we have to start mocking things out. Everything
 gets harder.
 
-So, if you end up with impure handlers, you end up with a small collection of 
+So, if you use impure handlers, you end up with a small collection of 
 irritating paper cuts. It isn't a disaster, but we'd like to do better.
 
 
@@ -103,7 +103,7 @@ the necessary side-effecting.
 
 Wait.  What "necessary side-effecting"?
 
-We'll, `app-db` is a ratom (containing application state) and it has to be updated, right, 
+Well, `app-db` is a ratom (containing application state) and it has to be updated, right, 
 with the value returned by the handler. Here's the sequence carried out by 
 re-frame for each event which is handled: 
   1. extract the value (a map) from `app-db` (a ratom)
@@ -133,15 +133,15 @@ Pause and look back at `say-hi`. I'd like you to view it through the following p
 function which **returns a description of the side-effects required**. It says: add a div element 
 to the DOM.
 
-Plus, notice that the description is declarative. We don't tell React how to do it.
+Notice that the description is declarative. We don't tell React how to do it.
 
-Plus, notice that it is data. Hiccup is just vectors and maps.
+Notice also that it is data. Hiccup is just vectors and maps.
 
 This is a big, important concept.  While we can't get away from certain side-effects, we can 
 program using pure functions which **describe side-effects, declaratively, in data** and 
 let the backing framework look after the "doing" of them. Efficiently. Discreetly. 
 
-You are already using this technique.  We now just need to use it to solve the 
+You are already using this technique to mutate app-db.  We now need to use it to solve the 
 side-effecting handler problem.
 
 ### The Two Part Plan
@@ -199,7 +199,7 @@ the pure, descriptive way:
 (register-handler
    :my-event
    (fn [db [_ a]]
-       {:html {:method :get
+       {:http {:method :get
                :url    "http://json.my-endpoint.com/blah"
                :on-success  [:process-blah-response]
                :on-fail     [:failed-blah]}
