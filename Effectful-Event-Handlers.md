@@ -2,20 +2,16 @@
 
 > This page describes features in the upcoming v0.8.0 release of re-frame.
 
-This is a tutorial which will show you how to implement side-effecting event 
+This tutorial shows you how to implement side-effecting event 
 handlers in a pure way.
 
 In the process, because of the explanations given, you'll also get insight 
-into how you might use an alternatives to `app-db`, like a DataScript database.
+into how you might use an alternative to `app-db`, like a DataScript database.
 
-### Straying 
+### Event Handlers
 
-Not all event handlers are pure. Most are, but there'll always be some that need to side-effect. 
-
-But side-effecting handlers are problematic, so we'd like to know a way to avoid them. 
-
-
-### Species Of Handler
+Not all event handlers are pure. The majority are, but there'll always be 
+some handlers which need to side-effect. 
 
 First, the good. 
 
@@ -27,9 +23,9 @@ Here we register a pure event handler:
        (assoc db :flag true)))
 ```
 
-The event handler registered here is passed values, returns a value. No side-effects.
+The event handler registered here is passed values, returns a value. No side-effects. 
 
-Now to the bad. 
+Now, to the more troublesome. 
 
 This handler is not pure: 
 ```clj
@@ -58,27 +54,31 @@ Sure, this approach works. But that dirty great big side-effect doesn't come for
 
 Both of those impure event handlers work.  So what's the problem? 
  
-In theory, a re-frame application proceeds like this:
+In theory, a re-frame application proceeds step by step, like a reduce: 
 
 > at any one time, the value in app-db is the result of performing a reduce over the entire 
 > collection of events dispatched in the app up until that time. The combining 
-> function for this reduce is the set of event handlers.
+> function for this reduce is the set of registered event handlers.
   
-A collection of events is replayable and that's a dream for debugging. But this 
-assumes pure handlers. If the handlers have side-effects (like HTTP GETs), then 
-you can't just replay a recorded collection of events and get the original outcome.
+Such a collection of events is replayable and that's a dream for debugging. But only
+when all the handlers are pure. Handlers with side-effects (like HTTP GETs) pollute the 
+replay process, inserting extra events, etc, which ruins the process. 
 
-And it is hard to test these impure handlers. Did the handler HTTP Get to the right URL?  
-Did it dispatch the right event? Awkward.
+And it is hard to test these impure handlers. Did the handler GET the right URL?  
+Did it dispatch the right event?  Now we have to start mocking things out. Everything 
+gets harder.
 
-So, you develop a small collection of irritating paper cuts. It isn't a disaster, 
-but we'd like better.  
+So, if you end up with impure handlers, you end up with a small collection of 
+irritating paper cuts. It isn't a disaster, but we'd like better.  
 
 
 ### So, Why Aren't They Pure?
 
-Certain  handlers simply can't do their 
-job unless they can cause a side-effect.  There's not a lot of getting around that.
+Side-effecting event handlers are inevitable. Event handlers implement the control logic
+in your app, and that means dealing with the mutative outside world of servers, databases, 
+windows.location, cookies, etc.  
+
+There's just not a lot of getting around that.
 
 So, end of story?  No solution?
 
@@ -111,12 +111,12 @@ re-frame for each event which is handled:
   3. capture the amended return value, and 
   4. use `reset!` to store the amended value back into `app-db`.
 
-So, you only get to write a pure function because re-frame looks after the necessary 
+So, you only get to live in your nicce pure world because re-frame is looking after the necessary 
 side-effect on `app-db`.
 
 ### Et tu, React?
 
-This same pattern happens with Reagent/React too.
+The same pattern happens with Reagent/React too.
 
 You write a nice pure component:
 ```clj
@@ -127,24 +127,31 @@ You write a nice pure component:
 and behind the scenes, React makes it happen, by mutating the DOM for you. It too is looking 
 after the necessary side-effects.
 
-### Pattern Details
+### Pattern Structure
 
 Pause and look back at `say-hi`. I'd like you to view it through the following prism:  it is a pure 
 function which **returns a description of the side-effects required**. It says: add a div element 
-to the DOM. 
+to the DOM.
 
 Plus, notice that the description is declarative. We don't tell React how to do it.
 
 Plus, notice that it is data. Hiccup is just vectors and maps.
 
-This is a big concept.  There's just no getting away from certain side-effects, right?  But we can 
+This is a big, important concept.  There's just no getting away from certain side-effects, right?  But we can 
 program via pure functions which **describe side-effects, declaratively, in data** and 
 let the backing framework look after making them happen. Efficiently. Discreetly. 
 
 You are already using this technique.  We now just need to use it to solve the 
 side-effecting handler problem.
 
-### Back To Event Handlers
+### The Two Part Plan
+
+From here, two steps:
+  1. Work out how event handlers can declaratively describe side-effects, in data.
+  2. Work out how re-frame can do the "necessary side-effecting". Efficiently and discreetly.
+
+
+### Part 1
 
 So, how would it 
 look if event handlers returned side-effects, declaratively, in data?
@@ -158,7 +165,7 @@ Here is an inpure handler:
        (assoc db :flag true)))
 ```
 
-Here is the pure way:
+Here it is re-written so it is pure: 
 ```clj
 (register-handler
    :my-event
@@ -167,14 +174,12 @@ Here is the pure way:
        :dispatch [:do-something-else 3]})) ;; side-effect from dispatching
 ```
 The handler is returning a data structure which describes two side-effects:
-  1. update app-db with this new `db` value
+  1. update app-db (application state) with this new `db` value
   2. dispatch an event
 
 The impure handler **caused** a `dispatch` side-effect, and the pure handler **describes** 
 a `dispatch` side-effect.
 
-For the moment, we just trust that the framework/context can perform the 
-described side-effects. More on that soon.
 
 ### Another Example?
 
@@ -203,6 +208,7 @@ the pure way:
 
 Again, the old way **causes** a side-effect (Booo!) and the new way **describes**, declaratively,
 in data, the side-effects required (Yaaa!). 
+
 
 ### Re-imagining `db`
 
@@ -245,14 +251,19 @@ the side-effects required to create the new world.
 
 ### The Input World
 
-Realise that `world` doesn't have to contain  `db`. Anything can be supplied. 
+Just to state the obvious, thsis rewirte means that `world` can now be more than `db`. Anything can be supplied. 
 Perhaps there's no `db` at all, and instead a DataScript database should be provided. 
 
-But, to make that happen, you must know how "world" is currently created ...
+"world" is now whatever state our handlers need to be aware of.  Most of the time, 
+that's just what's in app-db, but "other" is possible.
 
-### New World
+But, to make any opf this happen, you must know how "world" is currently created ...
 
-"worlds" get created by your middleware stack.
+### New Worlds
+
+A new "world" is created and given to each event handler as its first argument.
+ 
+"worlds" get created by an event handler's middleware stack (each event handler can have its own stack). 
 
 When you do this:
 ```clj
@@ -264,7 +275,7 @@ When you do this:
 it doesn't appear as if any middleware is given.  
 
 But don't be fooled.  `re-frame.core/register-handler` exists for only one reason: to install the `pure` middleware 
-on all your handlers. [Proof](https://github.com/Day8/re-frame/blob/f821c998580bbc0cca7b04c3a6970348c7897b4e/src/re_frame/core.cljs#L43-L49)
+on all your handlers in the right place within the stack. [Proof](https://github.com/Day8/re-frame/blob/f821c998580bbc0cca7b04c3a6970348c7897b4e/src/re_frame/core.cljs#L43-L49)
 
 So why is `pure` so important? 
 
@@ -272,9 +283,50 @@ It is `pure` which takes the value out of `app-db`, **makes it "the world" by pr
 it to the event handler as the first argument** and then, after the handler returns, it is again 
 `pure` which uses `swap!` to mutate `app-db`. 
 
-### Meet `fx`
+So `pure` is the bit of re-frame which does the "necessary side-effecting" we talked about above.
+
+
+### Aside
+
+`pure` is pretty central to everything, but re-frame's other standard middleware also  
+do side-effects so that your handler doesn't have to.   
+
+For example, `undoable`, snapshots the value in `app-db`.  And `after` is used in the todomvc 
+example to write data to LocalStore. 
+
+So, within re-frame, there is a strong tradition of handling side-effects in middleware. 
+
+
+### Plan Review 
+
+So, how we going here?
+
+Earlier, I presented a two step plan: 
+  1. Work out how event handlers can declaratively describe side-effects, in data.
+  2. Work out how re-frame can action these side-effecting descriptions, efficiently and discreetly
   
-So, here's the plan.  We're going to keep `pure` exactly where it is ... after all most handlers are indeed pure.  
+We have a solution for point 1.  
+
+And, regarding point 2, we know that middleware is the answer, somehow. We need middleware 
+designed to action side-effects. 
+
+**remember that each event handler has its own middleware stack**. Genuinely
+pure handlers can continue on as is. No change. No change to their middleware stack.  But 
+side-effecting handler can be given this new middleware.  
+ 
+Below I provide a specific solution but, remember, you can write you own middleware. 
+
+XXX this can all be madeto happen without any change to re-frame. 
+ 
+We have the solution is going to come via middleware. We have choices like:
+   1. Come up with a complete alternative to `pure` which understands 
+   We need a more capable `pure`.  Let's explore this now.
+  
+### Meet `io`
+
+XXX Register Effect Handlers
+
+We're not going to change `pure`. We're going to keep it exactly where it is ... after all, most handlers are pure.  
 
 But, when we are writing a side-effecting handler, we're going to add another middleware to the stack
 for that particular handler.  We're going to call this new middleware `fx` (oh yeah, geddit, effects).
@@ -282,11 +334,11 @@ for that particular handler.  We're going to call this new middleware `fx` (oh y
 The job of `fx` is two fold:
   1.  It will change the world from `db` to `{:db db}` . This is what the rest of the 
       stack will see, including the handler being registered. 
-  2.  After the handler has run, it will action the side-effects requested 
-      by the event handler.  
+  2.  After the handler has run, it will interpret and action the side-effects requested 
+      in the data structure returned.  
       
 Here is an initial sketch of `fx` in code:
-```
+```clj
 (defn fx
   [handler]
   (fn fx-handler
@@ -301,7 +353,7 @@ If you don't understand any of this middleware stuff, don't worry too much.
 Just know that we now have to solve a problem.  It is down to this `fx` 
 wrapper to action the side-effects provided by the handler.
 
-The handler might return something like:
+The event handler might return something like:
 ```
 {:db  X
  :http  Y
@@ -309,7 +361,7 @@ The handler might return something like:
 ```
  
 The `:db` part is easy. `pure` handles that if we return it (which we do, see `{:db result}`). But 
-what about `:http` abd `:dispatch`.  And what if we got something unknown like `:abc`? 
+what about `:http` abd `:dispatch`.  And what if `fx` got something unknown like `:abc`? 
   
 How?
 
