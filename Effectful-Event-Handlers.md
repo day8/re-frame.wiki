@@ -345,8 +345,10 @@ or maybe we'll create a new registration function which adds it automatically
       :dispatch [:do-something-else 3]}))
 ```
 
-Aside: instead of `io` (which is clearly a nod towards James Haskell, the current  
-English openside breakaway in Rugby), I almost called it `fx`. Your preference?
+Aside: The name `io` is clearly a nod towards Haskell. The language. Not James Haskell, the current  
+English openside breakaway in Rugby, who I often claim is functional but lazy. My Rugby 
+friends have no idea what I'm talking about - "Mike, you're being too harsh. 
+He's in career best form". Perls before swine.  Anyway, I almost called it `fx`.  Your preference?
  
 ### Implementing `io`
 
@@ -399,16 +401,17 @@ Here's some candidate side-effects:
   - http get or post
   - cookies
   
-But this list is open ended. Your app may need others. 
+But this list is open ended. Your app may need others.
+
 So, the mechanism `io` uses for knowing about, and handing, side-effects 
 will have to be extensible.  Plugable.
 
 When `io` finds that the returned map has an `:http` key, it needs to 
-look up the Side-Effect Handler which can make it happen.   
+look up the Side-Effect Handler which can make it happen.
 
-So there will be a way for apps to register Side-Effect Handler. 
+So there will be a way for apps to register Side-Effect Handler.
 
-There might be standard effect handlers provided. But you can write your own.  
+There might be standard effect handlers provided. But you can write your own.
                   
 #### Swapable
 
@@ -417,9 +420,9 @@ testing or tracking down a bug, by replaying events, you don't want the
 database mutation side-effects to actually run.
   
 So we need a way to switch side-effect instructions into noops.  And then 
-back again into being performed. 
+back again into being performed.  
 
-XXX how would you do multiple GET ?  Give a vector I guess
+XXX how would you do multiple GET ?  Give a vector I guess  
 
 ### Side Effect Handlers  
 
@@ -431,7 +434,7 @@ They will be registered like this:
        ....))
 ```
 
-The `http` argument will be the value for that part of the return. 
+The `http` argument will be the value for that part of the return.  
 
 Like this:
 ```clj
@@ -441,6 +444,6 @@ Like this:
  :on-fail     [:failed-blah]}
 ```
 
-XXX should they be given the entire returned value, or just their part of the try?
-XXX the process of turning them into Noops still has me puzzled. How to do that nicely.
+XXX should they be given the entire returned value, or just their part of the try?  
+XXX the process of turning them into Noops still has me puzzled. How to do that nicely.  
 
