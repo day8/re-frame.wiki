@@ -5,7 +5,7 @@
 This tutorial shows you how to implement pure event handlers that 
 side-effect.  And, yes, I'm serious.
 
-In the process, given then explanations provided, 
+In the process, given the explanations provided, 
 you'll also get insight into how you might use an alternative to `app-db`, like 
 perhaps a DataScript database.
 
