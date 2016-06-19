@@ -116,7 +116,7 @@ side-effect on `app-db`.
 
 ### Et tu, React?
 
-Its the same pattern with Reagent/React.
+It's the same pattern with Reagent/React.
 
 You write a nice pure component:
 ```clj
@@ -156,7 +156,7 @@ From here, two steps:
 So, how would it 
 look if event handlers returned side-effects, declaratively, in data?
 
-Here is an inpure handler:   
+Here is an impure handler:   
 ```clj
 (register-handler
    :my-event
@@ -348,7 +348,7 @@ or maybe we'll create a new registration function which adds it automatically
 Aside: The name `io` is clearly a nod towards Haskell. The language. Not James Haskell, the current
 English openside breakaway in Rugby, who I often claim is functional but lazy. My Rugby 
 friends have no idea what I'm talking about - "Mike, you're being too harsh. 
-He's in career best form". Perls before swine.  Anyway, I almost called it `fx`.  Your preference?
+He's in career best form".  Pearls before swine.  Anyway, I almost called it `fx`.  Your preference?
  
 ### Implementing `io`
 
@@ -382,7 +382,7 @@ Just know that we now have to solve a problem.  It is down to `io`
 ```
  
 The `:db` part is easy. `pure` handles that if we return it (which we do, see `{:db result}`). But 
-what about `:http` abd `:dispatch`.  And what if `io` got something like `:abc`? 
+what about `:http` and `:dispatch`.  And what if `io` got something like `:abc`? 
   
 How?
 
