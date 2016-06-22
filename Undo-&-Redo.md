@@ -129,7 +129,7 @@ You can supply a function instead, and it will be called to generate the explana
 ```
 Your function will be called with arguments XXXX and it is expected to return a string explanation. 
 
-###  Not Everything Should Be Undone - Part I
+###  Not Everything Should Be Undone
 
 In my experience, you won't want every event handler to be `undoable`. 
 
@@ -138,9 +138,9 @@ For example, `(dispatch [:undo])` itself should not be undoable. And when a hand
 Anyway, this is easy;  just don't put undoable middleware on event handlers which should not checkpoint. 
 
 
-###  Not Everything Should Be Undone - Part II
+### Harvesting And Re-Instating
 
-`app-db` can sometimes hold BOTH a cache of state from remote sources (databases?) AND some local client-specific state. In such cases, you don't want to undo the state in the cache part of `app-db`. The remote source "owns" that state, and it isn't something that the user can undo. 
+Sometimes your `app-db` will contain state from remote sources (databases?) AND some local client-specific state. In such cases, you don't want to undo the cached state from remote sources. The remote source "owns" that state, and it isn't something that the user can undo.
 
 Instead, you'd like to undo/redo **only part of app-db** - perhaps everything below a certain path - and leave the rest alone. 
 
