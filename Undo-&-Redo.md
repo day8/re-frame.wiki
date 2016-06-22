@@ -149,25 +149,25 @@ Generally, you only ever call this configuration function once, during startup:
 (re-frame.core/undo-config!  {:harvest-fn h  :reinstate-fn r})
 ```
 
-`h` must be a function which "obtains" that state which should be remembered for undo/redo purposes. It takes one argument, which is `app-db`. The default definition is `deref` which, of course, simply harvests the entire value in `app-db`. 
+`h` is a function which "obtains" that state which should be remembered for undo/redo purposes. It takes one argument, which is `app-db`. The default implementation is `deref` which, of course, simply harvests the entire value in `app-db`. 
 
-The `r` bit must be a function which "re-instates" some state (previously harvested). It takes two arguments, a ratom (`app-db`) and a `value` to be re-instated.  The default definition is `reset!`. 
+`r` is a function which "re-instates" some state (previously harvested). It takes two arguments, a ratom (`app-db`) and the `value` to be re-instated.  The default implementation is `reset!`. 
 
-Here is a configuration which organises to only remembers the `[:a :b]` path within `app-db`: 
+With the following configuration, only the `[:a :b]` path within `app-db` will be undone/redone: 
 ```clj
 (re-frame.core/undo-config!  
   {:harvest-fn   (fn [ratom] (some-> @ratom :a :b))
    :reinstate-fn (fn [ratom value] (swap! ratom assoc-in [:a :b] value))})
 ```
 
-And here is a configuration which only operates on the `:c` and `:d` keys within `app-db`: 
+And, with this configuration, only the `:c` and `:d` keys within `app-db` will be undone/redone:
 ```clj
 (re-frame.core/undo-config!  
   {:harvest-fn  (fn [ratom] (select-keys @ratom [:c :d]))
   :reinstate-fn (fn [ratom value] (swap! ratom merge value))})
 ```
 
-In a more complicated world, you could even choose to harvest state outside of `app-db` too, if that was needed. The state of a DataScript database?  Another atom? Yes, these `two fns` are given `app-db` but they could draw data from further afield if necessary.  Whatever you return from your `harvest-fn` will be stored (a vector?, a map?, anything), and then later it is expected that your `reinstate-fn` will know how to put values (maps?, vectors?, anything) back in the right places. 
+In an even more complicated world (not recommended), you could even choose to harvest state outside of `app-db`. The state of a sibling DataScript database?  Another ratom?  Yes, these two `fn`s are given `app-db` but they could draw data from further afield if necessary.  Whatever you return from your `harvest-fn` will be stored (a vector?, a map?, anything), and then later it is expected that your `reinstate-fn` will know how to put the harvested values (maps?, vectors?, anything) back in the right places. 
 
 So this sort of flexibility is possible:
 ```clj
