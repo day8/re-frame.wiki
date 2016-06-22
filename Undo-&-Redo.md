@@ -142,20 +142,48 @@ Anyway, this is easy;  just don't put undoable middleware on event handlers whic
 
 `app-db` can sometimes hold BOTH a cache of state from remote sources (databases?) AND some local client-specific state. In such cases, you don't want to undo the state in the cache. The remote source "owns" that state, and it isn't something that the user can undo. 
 
-Instead, you'd like to undo/redo the "local" part of app-db - everything below a certain path - and leave the rest alone. 
+Instead, you'd like to undo/redo part of app-db - perhaps everything below a certain path - and leave the rest alone. 
 
-You only ever call this configuration function once, during startup:
+Generally, you only ever call this configuration function once, during startup:
+```clj
+(re-frame.core/undo-config!  {:harvest-fn  xxx  :reinstate-fn yyy})
 ```
-(re-frame.core/set-undo-path!  [:some :path])
+
+`xxx` must be a function which "obtains" the current state. It takes one argument, which is `app-db`. The default definition is:
+```clj
+(fn [ratom] @ratom)
 ```
+which obtains the entire value in app-db. 
+
+The `yyy` part (from above) must be a function which "re-instates" some state (previously harvested). It takes two arguments: typically `app-db` and a `value`.  The default definition is:
+```clj
+(fn [ratom value] (reset! ratom value))
+```
+
+Here is an alternative configuration whcih only remembers the `[:a :b]` path within `app-db`: 
+```clj
+
+(re-frame.core/undo-config!  
+  {:harvest-fn   (fn [ratom] (some-> @ratom :a :b))
+   :reinstate-fn (fn [ratom value] (swap! ratom assoc-in [:a :b] value))})
+```
+
+And here is yet another alternative which only operates on the `:c` and `:d` keys: 
+```clj
+(re-frame.core/undo-config!  
+  {:harvest-fn  (fn [ratom] (select-keys @ratom [:c :d]))
+  :reinstate-fn (fn [ratom value] (swap! ratom merge value))})
+```
+
+Of course, you could even choose to harvest state outside of `app-db` too, if that was needed.  Yes, these `fns` are given `app-db` but they could draw data from further afield if necessary.  Whatever you return from your `harvest-fn` will be stored (a vector?, a map?, anything), and then later it is expected that your `reinstate-fn` will know how to put values (maps?, vectors?, anything) back in the right places. 
 
 ### Further Configuration 
 
 How many undo steps do you want to keep? Defaults to 50.
 
-Again, it is expected that you'd only ever call this configuration function once, during startup:
+Again, it is expected that you'd only ever call the configuration function once, during startup:
 ```
-(re-frame.core/set-max-undos!  100)
+(re-frame.core/undo-config!  {:max-undos  100})
 ```
 
 ### App Triggered Undo
