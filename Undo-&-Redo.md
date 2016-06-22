@@ -140,28 +140,27 @@ Anyway, this is easy;  just don't put undoable middleware on event handlers whic
 
 ###  Not Everything Should Be Undone - Part II
 
-`app-db` can sometimes hold BOTH a cache of state from remote sources (databases?) AND some local client-specific state. In such cases, you don't want to undo the state in the cache. The remote source "owns" that state, and it isn't something that the user can undo. 
+`app-db` can sometimes hold BOTH a cache of state from remote sources (databases?) AND some local client-specific state. In such cases, you don't want to undo the state in the cache part of `app-db`. The remote source "owns" that state, and it isn't something that the user can undo. 
 
-Instead, you'd like to undo/redo part of app-db - perhaps everything below a certain path - and leave the rest alone. 
+Instead, you'd like to undo/redo **only part of app-db** - perhaps everything below a certain path - and leave the rest alone. 
 
 Generally, you only ever call this configuration function once, during startup:
 ```clj
-(re-frame.core/undo-config!  {:harvest-fn  xxx  :reinstate-fn yyy})
+(re-frame.core/undo-config!  {:harvest-fn h  :reinstate-fn r})
 ```
 
-`xxx` must be a function which "obtains" that state which should be remembered for undo/redo purposes. It takes one argument, which is `app-db`. The default definition is `deref` which harvests the entire value in app-db. 
+`h` must be a function which "obtains" that state which should be remembered for undo/redo purposes. It takes one argument, which is `app-db`. The default definition is `deref` which, of course, simply harvests the entire value in `app-db`. 
 
-The `yyy` part (from above) must be a function which "re-instates" some state (previously harvested). It takes two arguments, a ratom (`app-db`) and a `value` to be re-instated.  The default definition is `reset!`. 
+The `r` bit must be a function which "re-instates" some state (previously harvested). It takes two arguments, a ratom (`app-db`) and a `value` to be re-instated.  The default definition is `reset!`. 
 
-Here is an alternative configuration which only remembers the `[:a :b]` path within `app-db`: 
+Here is a configuration which organises to only remembers the `[:a :b]` path within `app-db`: 
 ```clj
-
 (re-frame.core/undo-config!  
   {:harvest-fn   (fn [ratom] (some-> @ratom :a :b))
    :reinstate-fn (fn [ratom value] (swap! ratom assoc-in [:a :b] value))})
 ```
 
-And here is a further alternative which only operates on the `:c` and `:d` keys within `app-db`: 
+And here is a configuration which only operates on the `:c` and `:d` keys within `app-db`: 
 ```clj
 (re-frame.core/undo-config!  
   {:harvest-fn  (fn [ratom] (select-keys @ratom [:c :d]))
@@ -174,7 +173,7 @@ So this sort of craziness is possible:
 ```clj
 (re-frame.core/undo-config!  
   {:harvest-fn  (fn [ratom] [@cache @ratom])    ;; harvesting a vec of 2
-  :reinstate-fn (fn [ratom [v1 v2] (reset! cache v1) (reset! ratom v2))})
+  :reinstate-fn (fn [ratom [v1 v2]] (reset! cache v1) (reset! ratom v2))})
 ```
 
 
