@@ -188,7 +188,7 @@ Again, it is expected that you'd only ever call the configuration function once,
 
 ### App Triggered Undo
 
-Apparently, some get their Unhandled Exception Handler to trigger an undo:
+Apparently, some people's apps throw exceptions in production, sometimes.  To gracefully handle this, I've heard that they write an Unhandled Exception Handler which triggers an undo:
 ```
 (dispatch [:undo])
 ```
@@ -202,7 +202,7 @@ I've also heard it said that some do this straight after the undo:
 ```
 because they want to get rid for the redo caused by the undo. 
 
-Or, so they say.
+So I've heard.
 
 
 
