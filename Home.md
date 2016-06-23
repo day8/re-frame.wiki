@@ -18,6 +18,7 @@
   - [[Dynamic Subscriptions]]
   - [[Eek! Performance Problems]]
   - [[Undo & Redo]]
+  - [[reg-sub]]
 
 #### General:
   - [[External Resources]]
