@@ -10,23 +10,23 @@ query it (via subscriptions) and transactionally update it (via event handlers).
 
 ### Components Don't Know, Don't Care
 
-Components/Views never know of `app-db's` structure, much less its existence. 
+Components never know of `app-db's` structure, much less its existence. 
 
-Instead, they `subscribe`, somewhat declaratively, to 
-data, a bit like this `(subscribe [:something "blah"])`, and that allows Components to 
-obtain a stream of updates to "something", while knowing nothing about the source of these updates. 
+Instead, they `subscribe`, declaratively, to 
+data, like this `(subscribe [:something "blah"])`, and that allows Components to 
+obtain a stream of updates to "something", while knowing nothing about the source of the data. 
 
 ### A 2nd Source
 
 All good but ...
 
-SPAs are seldom completely self contained from a data point of view. 
+SPAs are seldom completely self contained data-wise. 
 
-There's a continuum between apps which are 100% standalone data-wise, and those where remote-data is utterly central to the app's function.  In this article, we're exploring more the remote-data-centric end of this continuum. 
+There's a continuum between apps which are 100% standalone data-wise, and those where remote data is utterly central to the app's function.  In this page, we're exploring the remote-data-centric end of this continuum. 
 
-And just to be clear, when I'm talking about remote-data, I'm thinking of remote databases like firebase, rethinkdb, Postgress, Datomic, etc - data sources that the app must query and mutate.
+And just to be clear, when I'm talking about remote data, I'm thinking of data luxuriating in remote databases like firebase, rethinkdb, Postgress, Datomic, etc - data sources that an app must query and mutate.
 
-So, the question is: how would we integrate this kind of remote data into an app when re-frame has only one source of data: `app-db`?  How do we introduce a second or even third source of data?  How should we `subscribe` to this remote data, and how would we `update` it? 
+So, the question is: how would we integrate this kind of remote data into an app when re-frame seems to have only one source of data: `app-db`?  How do we introduce a second or even third source of data?  How should we `subscribe` to this remote data, and how would we `update` it? 
 
 By way of explanation, let's make the question specific: how could we wire up a Component which displays a collection of `items`, when those items come from a remote database? 
 
