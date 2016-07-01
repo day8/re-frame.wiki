@@ -18,15 +18,13 @@ obtain a stream of updates to "something", while knowing nothing about the sourc
 
 ### A 2nd Source
 
-All good but ...
+All good but ... SPAs are seldom completely self contained data-wise. 
 
-SPAs are seldom completely self contained data-wise. 
-
-There's a continuum between apps which are 100% standalone data-wise, and those where remote data is utterly central to the app's function.  In this page, we're exploring the remote-data-centric end of this continuum. 
+There's a continuum between apps which are 100% standalone data-wise, and those where remote data is utterly central to the app's function.  In this page, we're exploring the remote-data-centric end of this continuum.
 
 And just to be clear, when I'm talking about remote data, I'm thinking of data luxuriating in remote databases like firebase, rethinkdb, Postgress, Datomic, etc - data sources that an app must query and mutate.
 
-So, the question is: how would we integrate this kind of remote data into an app when re-frame seems to have only one source of data: `app-db`?  How do we introduce a second or even third source of data?  How should we `subscribe` to this remote data, and how would we `update` it? 
+So, the question is: how would we integrate this kind of remote data into an app when re-frame seems to have only one source of data: `app-db`?  How do we introduce a second or even third source of data?  How should we `subscribe` to this remote data, and how would we `update` it?
 
 By way of explanation, let's make the question specific: how could we wire up a Component which displays a collection of `items`, when those items come from a remote database? 
 
@@ -38,15 +36,15 @@ In `re-frame`, Components always obtain data via a subscription. Always.
 
 So, our Component which shows items is going to 
 ```clj
-(subscribe [:items "see through"])
+(let [items (subscribe [:items "see through"]) ...
 ```
-and the subscription handler will deliver the items.
+and the subscription handler will deliver them. 
 
-Which means that our code will also have a subscription handler defined:
+Which, in turn, means our code must have a subscription handler defined:
 ```clj
 (re-frame/register-sub
   :items
-  (fn [db [_ type]
+  (fn [db [_ item-type]
     ...))
 ```
 
@@ -58,7 +56,9 @@ subscription handlers ... to manage how the data is sourced ... to hide that fro
 
 ### The Subscription Handler's Job
 
-There'll be code in a minute, but first, let's describe how the subscription handler will work: 
+Right, so let's write the subscription handler. 
+
+There'll be code in a minute but, first, let's describe how the subscription handler will work: 
 
    1. Upon being required to provide items, it has to issue 
       a query to the remote database. Perhaps this will be done via a 
@@ -103,7 +103,7 @@ Enough fluffing about with words, here's a code sketch for our subscription hand
 A few things to notice:
 
 1. You have to write  `issue-items-query!`.  Are you making a Restful GET? 
-   Are you writing json packets down a websocket?  The query has to be made.
+   Are you writing JSON packets down a websocket?  The query has to be made.
 
 2. We do not issue the query via a `dispatch` because, to me, it 
    isn't an event. But we most certainly do 
