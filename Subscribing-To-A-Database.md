@@ -136,25 +136,17 @@ Also, notice that putting ALL interesting data into `app-db` has nice flow on ef
 available to event handlers, 
 should they need it when servicing events (event handlers get `db` as a parameter, right?).  
 If this item data was held in a separate place, other than `app-db`, it wouldn't be available in this useful way.  
-### Problems 
 
-Because we are storing remote data in `app-db`, this approach is currently incompatible with `undo` and `redo`.  In the next version of re-frame, we'll fix that by allowing only part of `app-db` to be versioned in undo/redo operations. The part which doesn't hold remote data. 
+### Warning: Undo/Redo
+
+This technique caches remote data in `app-db`.  Be sure to exclude this cache area from any undo/redo operations using [the available configuration options](https://github.com/Day8/re-frame/wiki/Undo-%26-Redo#harvesting-and-re-instating)
 
 ### Query De-duplication 
 
-In cases where the same query is simultaneously issued from multiple places, you'd want to de-duplicate the queries.
+In v0.8.0 of re-frame onwards, subscriptions are automatically de-duplicated. 
 
-One possibility is to do this duplication in `issue-items-query!` itself. You can count `count` the duplicate queries and only clear the data when that count goes to 0. 
-
-### Dynamic subscriptions
-
-XXX
-
-### Notes from @nidu 
-
-1. If I understand the subscription snippet correctly - you will call `issue-items-query!` multiple times if you subscribe one resource multiple times, which is what i tried to avoid with counters. However this logic can be incorporated inside `issue-items-query!`.
-2. You say that initiating data fetching is not an event, but it probably should transition `app-db` into loading state which is an observable state change.
+In prior versions, in cases where the same query is simultaneously issued from multiple places, you'd want to de-duplicate the queries. One possibility is to do this duplication in `issue-items-query!` itself. You can count `count` the duplicate queries and only clear the data when that count goes to 0. 
 
 ### Thanks To
 
-@nidu for his valuable comments and insights
+@nidu for his valuable review comments and insights
