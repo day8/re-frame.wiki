@@ -60,7 +60,7 @@ the problem away from the Component and into the subscription handler?
 Well, yes, we have, and isn't that a fine thing!!  That's precisely what we want from our 
 subscription handlers ... to manage how the data is sourced ... to hide that from the Component.
 
-### Our Subscription Handler's Job
+### The Subscription Handler's Job
 
 There'll be code in a minute, but first, let's describe how the subscription handler will work: 
 
