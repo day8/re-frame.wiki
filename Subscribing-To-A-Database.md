@@ -1,7 +1,7 @@
 This article describes a pattern for wiring database queries into a re-frame app. It 
 describes how you can "subscribe" to data in a remote database in a simple and flexible way. 
 
-### There Can Be Only One? 
+### There Can Be Only One!!
 
 `re-frame` apps have a single source of data called `app-db`.
 
