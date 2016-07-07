@@ -149,9 +149,9 @@ Generally, you only ever call this configuration function once, during startup:
 (re-frame.core/undo-config!  {:harvest-fn h  :reinstate-fn r})
 ```
 
-`h` is a function which "obtains" that state which should be remembered for undo/redo purposes. It takes one argument, which is `app-db`. The default implementation is `deref` which, of course, simply harvests the entire value in `app-db`. 
+`h` is a function which "obtains" that state which should be remembered for undo/redo purposes. It takes one argument, which is `app-db`. The default implementation of `h` is `deref` which, of course, simply harvests the entire value in `app-db`. 
 
-`r` is a function which "re-instates" some state (previously harvested). It takes two arguments, a ratom (`app-db`) and the `value` to be re-instated.  The default implementation is `reset!`. 
+`r` is a function which "re-instates" some state (previously harvested). It takes two arguments, a ratom (`app-db`) and the `value` to be re-instated.  The default implementation of `r` is `reset!`. 
 
 With the following configuration, only the `[:a :b]` path within `app-db` will be undone/redone: 
 ```clj
