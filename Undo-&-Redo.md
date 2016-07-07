@@ -37,7 +37,7 @@ You use `re-frame.core/undoable` middleware on the event handlers whose actions 
 
 ```
 (re-frame.core/def-event 
-  :your-handler-id
+  :your-event-id
   (re-frame.core/undoable "This explains the action")  ;; <- undo middleware
   (fn [db [_]] ...))
 ```
