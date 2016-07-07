@@ -36,7 +36,7 @@ So, no, storing 50 copies is unlikely to be expensive. (Unless you replace huge 
 You use `re-frame.core/undoable` middleware on the event handlers whose actions you wish to make undoable. Like this:
 
 ```
-(re-frame.core/register-handler 
+(re-frame.core/def-event 
   :your-handler-id
   (re-frame.core/undoable "This explains the action")  ;; <- undo middleware
   (fn [db [_]] ...))
