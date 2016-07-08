@@ -63,7 +63,7 @@ Notes:
 
 ## Pattern Discovery 
 
-This pattern has been independently discovered my many. To my knowledge, [this description of the Container/Component pattern](https://medium.com/@learnreact/container-components-c0e67432e005#.3ic1uipvu)  is the first time it was written up.
+This pattern has been independently discovered by many. To my knowledge, [this description of the Container/Component pattern](https://medium.com/@learnreact/container-components-c0e67432e005#.3ic1uipvu)  is the first time it was written up.
 
 ## Code Credit
 
