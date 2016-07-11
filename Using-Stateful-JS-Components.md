@@ -60,6 +60,7 @@ Notes:
   - the renderer for the inner layer ALWAYS renders the same, minimal container hiccup for the component.  Even though the `props` have changed, the same hiccup is output. So it will appear to React as if nothing changes from one render to the next. No work to be done. React/Reagent will leave the DOM untouched. 
   - but this inner component has other lifecycle functions and this is where the real work is done.  
   - for example, after the renderer is called (which ignores its props), `component-did-update` will be called. In this function, we don't ignore the props, and we use them to update/mutate the stateful JS component.  
+  - the props passed (in this case `@pos`) in must be a map, otherwise `(reagent/props comp)` will return nil.
 
 ## Pattern Discovery 
 
