@@ -11,7 +11,7 @@ perhaps a DataScript database.
 
 ### Event Handlers
 
-Not all event handlers are pure. The great majority are, but there'll always be 
+Not all event handlers are pure. The great majority are but there'll always be 
 some handlers which need to side-effect. 
 
 First, the good... 
@@ -51,7 +51,7 @@ And, this is not pure either:
 ```
 Sure, this approach works. But that dirty great big side-effect doesn't come for free. 
 
-### Why Is This bad, Again?
+### So why Is This bad, Again?
 
 Both of those impure event handlers will work.  So what's the problem? 
  
@@ -73,7 +73,7 @@ So, if you use impure handlers, you end up with a small collection of
 irritating paper cuts. It isn't a disaster, but we'd like to do better.
 
 
-### Why The Side Effects?
+### Why All The Side Effects?
 
 Side-effecting event handlers are inevitable. Event handlers implement the control logic
 in your re-frame app, and that means dealing with the mutative world of servers, databases, 
@@ -99,24 +99,22 @@ Above, I claimed that this `fn` event handler was pure:
 Takes a `db` value, returns a `db` value. No side-effects. Pure!
 
 All true, but ... this purity is only possible because OTHER parts of re-frame are doing 
-the necessary side-effecting.  
+the necessary side-effecting.
 
-Wait.  What "necessary side-effecting"?
+Wait on.  What "necessary side-effecting"?
 
-Well, `app-db` is a ratom (containing application state) and it has to be updated, right, 
-with the value returned by the handler. Here's the sequence carried out by 
+Well, `app-db` is a ratom, right?  It contains the application state and it must be `reset!` to the value 
+returned by the handler. Here's the sequence carried out by 
 re-frame for each event which is handled: 
   1. extract the value (a map) from `app-db` (a ratom)
   2. call the event handler with this `db` value as the first argument
-  3. capture the amended return value, and 
-  4. use `reset!` to store the amended value back into `app-db`.
+  3. `reset!` to returned value back into `app-db`
 
-So, you only get to live in your nice pure world because re-frame is looking after the necessary 
-side-effect on `app-db`.
+So, you only get to live in your nice pure, ascetic functional programmer world because re-frame is looking after the necessary side-effect on `app-db`.
 
 ### Et tu, React?
 
-It's the same pattern with Reagent/React.
+Turns out it's the same pattern with Reagent/React.
 
 You write a nice pure component:
 ```clj
@@ -124,7 +122,7 @@ You write a nice pure component:
   [name]
   [:div "Hello " name])
 ```
-and Reagent/React mutates the DOM for you. They too are looking 
+and Reagent/React mutates the DOM for you. The framework is looking 
 after the "necessary side-effects".
 
 ### Pattern Structure
@@ -139,7 +137,7 @@ Notice also that it is data. Hiccup is just vectors and maps.
 
 This is a big, important concept.  While we can't get away from certain side-effects, we can 
 program using pure functions which **describe side-effects, declaratively, in data** and 
-let the backing framework look after the "doing" of them. Efficiently. Discreetly. 
+let the backing framework look after the "doing" of them. Efficiently. Discreetly.
 
 Let's use this pattern to solve the side-effecting handler problem.
 
@@ -159,7 +157,7 @@ Here is an impure handler:
 (register-handler
    :my-event
    (fn [db [_ a]]
-       (dispatch [:do-something-else 3])    ;; Ekkk, side-effect
+       (dispatch [:do-something-else 3])    ;; Eeek, side-effect
        (assoc db :flag true)))
 ```
 
@@ -175,7 +173,7 @@ The handler is returning a data structure which describes two side-effects:
   1. update app-db (application state) with this new `db` value
   2. dispatch an event
 
-Above, the impure handler **caused** a `dispatch` side-effect, and the pure handler **describes** 
+Above, the impure handler **caused** a `dispatch` side-effect, while the pure handler **described** 
 a `dispatch` side-effect.
 
 
@@ -264,8 +262,8 @@ This rewrite means that `world` can now be more than `db`.  It is now whatever "
 the handler needs to perform its computation. Most of the time, 
 that's just what's in app-db, but "other aspects of the computation context" are possible.
 
-For example, what if a handler needed to know the current datetime?  Or, what if some state 
-was also stored in a DataScript database?  
+For example, what if a handler needed to know the current datetime?  Or, it needed a random number. Or, what if some state 
+was stored in a DataScript database?  
 
 All possible, but you must know how "new worlds" are created ...
 
@@ -273,10 +271,10 @@ All possible, but you must know how "new worlds" are created ...
 
 A "new world" is created each and every time an event handler is 
 run. A brand spanking new world.  And it is the event handler's 
-middleware stack which makes that happen.   
+middleware stack which makes that happen.
  
 This can be a surprise to even experienced re-frame users. After all, 
-look at this event handler ... there is no apparent middleware: 
+look at this event handler ... there's no apparent middleware: 
 ```clj
 (register-handler
    :my-event         ;; no apparent middleware !!!!!
@@ -325,24 +323,23 @@ Below I provide a specific solution for `fx` but before we get there:
 
 ### Meet `fx`
 
-`fx` is going to be an alternative for `pure`.   XXXX
+`fx` is going to be an alternative for `pure`.
 
 You will continue to use `pure` for regular
 handlers whose effects and coeffects are limited to `app-db`.  
 
 But you will use `fx` for event handlers which need additional effects and coeffects. 
 
-`pure` is largely invisible because it gets "installed" by  `re-frame.core/register-handler`. So it will be for `fx`. 
+`pure` is largely invisible because it gets "installed" by  `re-frame.core/register-handler`. So too it will be for `fx`. 
  
-A new registration function,  `re-frame.core/register-handler-fx`,  will invisibly add `fx` to the middleware stack
-  of the registered handler.
+A new registration function,  `re-frame.core/register-handler-fx` (notice that `-fx` on the end),  will invisibly add `fx` to the middleware stack of the registered handler.
 
 Aside: **remember that each event handler has its own middleware stack**.  Some can be `pure` stacks, and some `fx` stacks. 
 
 
 Use will look like this: 
 ```clj
-(register-handler-fx    ;; <-- use alternative registration 
+(register-handler-fx      ;; <-- use alternative registration (-fx on the end)
    :my-event
    (fn [world [_ a]]    ;; world, instead of db     
      {:db       (assoc (:db world) :flag  a)         
@@ -353,14 +350,14 @@ Aside: Instead of `fx` I almost named it `io`, which is a nod towards Haskell.
 The language. Not James Haskell, the current
 English Rugby openside breakaway, who I often claim is functional but lazy. My Rugby 
 friends have no idea what I'm talking about - "Mike, you're being too harsh. 
-He's in career-best form".  Pearls before swine.
+He's in career-best form".  Honestly, its pearls before swine.
  
 ### Implementing `fx`
 
 `fx` will need to: 
-  1.  It will provide a `world` of `{:db db}` . This is what the rest of the 
+  1.  provide a `world` of `{:db db}` . This is what the rest of the 
       middleware stack will see, including the handler being registered. 
-  2.  After the event handler has run, it will interpret and action returned effects.
+  2.  interpret and action the side effects returned by the handler
       
 Here is an initial sketch of `fx` in code:
 ```clj
@@ -385,9 +382,56 @@ have to solve a problem: how should `fx` action the side effects returned by an 
 ```
  
 The `:db` part is easy. But 
-what about `:http` and `:dispatch`.  And what to do if `result`contains a key/value like `:abc`? 
+what about `:http` and `:dispatch`.  And what to do if `result`contains a key like `:abc`? The set of possible effects is open ended. 
 
 ### Solutions  
+
+re-frame provides a function of registering handlers for effects: `reg-fx`
+
+Here's how you'd use reg-fx:
+```clj
+(re-frame.core/reg-fx
+   :http                 ;; the key (in an effects map)
+   (fn [val]             ;; this handler knows how to handle :http
+       ....))
+```
+
+If `fx` was subsequently processing a returned effects map containing an `:http` key, it would look up the handler registered for `:http` and it would call it, passing in the value of that key as the one argument. 
+
+Just to be clear, if the effect looked like:
+```clj 
+{:db  {}
+ :dispatch  [:they-said-yes]
+ :http {:method :get
+        :url    "http://google.com/secret-dark-web/naughty-bits"}}
+```
+
+Then `fx` would handle `:http` by calling the registered handler with one argument:
+```
+{:method :get
+        :url    "http://google.com/secret-dark-web/naughty-bits"}
+``` 
+
+Similarly, it would also handle `:db` and `dispatch` via the associated registered handlers. 
+
+### Order Of Effects
+
+There isn't an ordering. 
+
+At this point, re-frame does not allow you to control the order in which side effects occur.  This is arbitrary. If you feel you need this feature, really need it, then please open an issue and explain the usecase. It isn't in there because we don't have a usecase. 
+
+### Plugability 
+
+There will be times when you want to turn effects into noops.  Testing perhaps? Replaying events?
+
+Here's how `:http` would be turned into a noop
+```
+(re-frame.core/reg-fx  :http  (fn [val]))    ;; handler does nothing 
+```
+
+
+----
+> Ramblings below . Don't read. 
 
 Whatever solution we create has to be both extensible and swapable.
 
@@ -402,7 +446,7 @@ Here's some candidate side-effects:
   - http get or post
   - cookies
   - event sniffing
-  
+
 But this list is open ended. Your app may need others.
 
 So, the mechanism `fx` uses for knowing about, and handing, side-effects 
