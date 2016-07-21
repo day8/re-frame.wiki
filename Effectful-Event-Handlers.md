@@ -369,8 +369,8 @@ Here is an initial sketch of `fx` in code:
        (if-let [db (:db result)]
           (reset! app-db db))))
 ```
-If writing middleware is a mystery to you, do not be alarmed. Just know that we now 
-have to solve a problem: how should `fx` action the side effects returned by an event handler.
+If writing middleware is a mystery to you, do not be alarmed. Just know that we must now 
+solve a problem: how should `fx` action the side effects returned by an event handler.
 
 `fx` may get a handler `return` value like:
 ```
@@ -379,22 +379,22 @@ have to solve a problem: how should `fx` action the side effects returned by an 
  :dispatch Z}
 ```
  
-The `:db` part is easy. But 
+Actioning the `:db` part would be straightforward. But 
 what about `:http` and `:dispatch`.  And what to do if `result` contains a key like `:abc`? The set of possible effects is open ended. 
 
 ### Solutions  
 
-re-frame provides a plugable way of registering handlers for effects: `reg-fx`
+re-frame provides a plugable way of registering handlers for effects: `reg-fx`.  You nominate a handler which will action the side effects described by a key in an effects map. 
 
 Example use:
 ```clj
 (re-frame.core/reg-fx
-   :http                 ;; the key (in an effects map) which this handler can action
-   (fn [val]             ;; the handler function - val is the value of the key
+   :http                 ;; if the key :http is found in an effect map, then ...
+   (fn [val]             ;; ... action it via this handler function. "val" is the value of the key.
        ....))
 ```
 
-If `fx` was processing an effects map containing an `:http` key, it would look up the handler registered for `:http` and it would call it, passing in the value of that key as the one argument.
+So, to process an effects map, `fx` finds all the keys in the map (:http :dispatch :db ?), looks up the associated handler for each,  and calls these handlers, passing in the value of that key as the one argument.
 
 Just to be clear, if the effect looked like:
 ```clj 
@@ -407,35 +407,50 @@ Just to be clear, if the effect looked like:
 Then `fx` would handle `:http` by calling the registered handler with one argument:
 ```
 {:method :get
-        :url    "http://google.com/secret-dark-web/naughty-bits"}
+ :url    "http://google.com/secret-dark-web/naughty-bits"}
 ``` 
-
-Similarly, it would also handle `:db` and `dispatch` via the associated registered handlers. 
 
 ### Order Of Effects
 
 There isn't an ordering. 
 
-At this point, re-frame does not allow you to control the order in which side effects occur.  This is arbitrary. If you feel you need this feature, really need it, then please open an issue and explain the usecase. It isn't in there because we don't have a usecase. 
+At this point, `fx` does not allow you to control the order in which side effects occur.  It is arbitrary. If you feel you need ordering - really need it - then please open an issue and explain the usecase. Ordering isn't in `fx` currently, because we don't have a usecase. 
+
+If it were to be needed, it would be handled by allowing handler to return a vector of maps. The effects in each map would be handled in the order supplied. 
+
+```
+(fn event-handler 
+  [world event-v]
+  [{:db  (assoc (:db world) :flag true)}
+   {:http  {:method :get  :url "http://dark.google.com/" }])   
+```
 
 ### Plugability 
 
-There will be times when you want to turn effects into noops.  Testing perhaps? Replaying events?
+You don't always want effects to be actioned.  Sometimes, if you are
+testing or debugging, you want effects to become noops. 
+
+Here's what a noop effects handler would look like:
+```
+(defn fx-noop [val])
+```
 
 Here's how `:http` would be turned into a noop
 ```
-(re-frame.core/reg-fx  :http  (fn [val]))    ;; handler does nothing 
+(re-frame.core/reg-fx  :http  noop)    ;; handler now does nothing 
 ```
 
+XXX make reg-fx return the previous handler, so it can be reinstated? 
+XXX or should this be done in a `with-redefs` kinda way?  
+
+### Standard Effects 
+
+XXX list of standard effects. 
 
 ----
-> Ramblings below . Don't read. 
+> Ramblings follow. Don't read. 
 
-Whatever solution we create has to be both extensible and swapable.
-
-#### Extensible
- 
-Here's some candidate side-effects:
+Some candidate effects:
   - dispatch 
   - flush-dom  (force dom writes)
   - undo
@@ -445,86 +460,8 @@ Here's some candidate side-effects:
   - cookies
   - event sniffing
 
-But this list is open ended. Your app may need others.
-
-So, the mechanism `fx` uses for knowing about, and handing, side-effects 
-will have to be extensible.  Plugable.
-
-When `fx` finds that the returned map has an `:http` key, it needs to 
-look up the Side-Effect Handler which can implement the side effect.
-
-So this is how you would register a Side-Effect Handler:
-```clj
-(reg-fx-handler
-   :http                   ;; if present in world
-   (fn [world fx-config]
-       ....))
-```
-There might be standard effect handlers provided. But you can write your own.
-                  
-#### Swapable
-
-Sometimes you don't want the side-effects to happen.  Sometimes, if you are
-testing or tracking down a bug, by replaying events, you don't want the 
-database mutation side-effects to actually run.
-  
-So we need a way to switch side-effect instructions into noops.  And then 
-back again into being performed.  
-
-XXX how would you do multiple GET ?  Give a vector I guess  
-
-
+XXX how would you do multiple GET ?  Multiple dispatches?  Give a vector I guess  
 XXX should they be given the entire returned value, or just their part of the try?  
-XXX the process of turning them into Noops still has me puzzled. How to do that nicely.  
 
 
-(register-event
-   :my-event              ;; no explicit fx middleware
-   :fx [:db :http :dispatch]
-   [XXXXXX]
-   (fn [world [_ a]]     
-     {:db       (assoc-in world [:db :flag]  true)         
-      :dispatch [:do-something-else 3]}))
-      
-
-(reg-event
-   :my-event              ;; no explicit fx middleware
-   (fx :http :dispatch :db)
-   (fn [world [_ a]]     
-     {:db       (assoc-in world [:db :flag]  true)         
-      :dispatch [:do-something-else 3]}))
-      
-
-(reg-event-fx
-   :my-event 
-   (fn [world [_ a]]     
-     {:db       (assoc-in world [:db :flag]  true)         
-      :dispatch [:do-something-else 3]}))
-      
-
-Ordering
-1
-(fx-order :http) etc 
-Or some configuration option ?
-Or if there is an :ordering defined use that.  
-Or if the world contains this ordering then use that XXX  Ths is back to use of middleare.  
-   
-FSM 
-
-States
-Triggers are events.
-There are actions which are performed on transition 
-There is some "state"
-
- 
-      
-Actions
-
-1.  register-handler   =>  register-event
-2.  create register-event-fx
-3.  Create an `fx` middleware.
-4.  Create (swap-fx-config! XXX)
-5.  Create a (register-fx  :http  (fn [world]      
-6.  Create a  (register-fx :dispatch (fn [world] YYYY)
-7.  Create a (register-fx :event-forward  (fn [world] XXX))
 
