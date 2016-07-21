@@ -1,9 +1,9 @@
-> This page describes features which may appear in the upcoming v0.8.0 release of re-frame.
+> This page describes features in the v0.8.0 release of re-frame.
 > Comment and discussion on this feature is [happening here](https://github.com/Day8/re-frame/issues/174).
 > Please feel free to correct any typos and mistakes. Thanks.
 
 This tutorial shows you how to implement pure event handlers that 
-side-effect.  Yes, I'm serious.
+side-effect.  Yes, a surprising claim.
 
 In the process, via the explanations provided, 
 you'll also get insight into how you might use an alternative to `app-db`, like 
@@ -24,7 +24,7 @@ Here we register a pure event handler:
        (assoc db :flag true)))
 ```
 
-The event handler registered here is passed values, returns a value. No side-effects. 
+That `fn` handler is passed values, returns a value. No side-effects. 
 
 Now, to the more troublesome... 
 
@@ -36,7 +36,7 @@ This handler is not pure:
        (dispatch [:do-something-else 3])    ;; oops, side-effect
        (assoc db :flag true)))
 ```
-It is passed values, returns a value. But... it 
+That handler `fn` is passed values, returns a value, but ... it 
 has a side-effect. That `dispatch` queues up another event to be processed. It changes the world. 
 
 And, this is not pure either: 
@@ -61,7 +61,7 @@ In theory, a re-frame application proceeds step by step, like a reduce:
 > collection of events dispatched in the app up until that time. The combining 
 > function for this reduce is the set of registered event handlers.
   
-Such a collection of events is replay-able and that's a dream for debugging. But only
+Such a collection of events is replay-able which is a dream for debugging and testing. But only
 when all the handlers are pure. Handlers with side-effects (like that HTTP GET, or the `dispatch`) pollute the 
 replay process, inserting extra events, etc, which ruins the process. 
 
@@ -98,36 +98,35 @@ Above, I claimed that this `fn` event handler was pure:
 
 Takes a `db` value, returns a `db` value. No side-effects. Pure!
 
-All true, but ... this purity is only possible because OTHER parts of re-frame are doing 
+All true, but ... this purity is only possible because re-frame is doing 
 the necessary side-effecting.
 
 Wait on.  What "necessary side-effecting"?
 
-Well, `app-db` is a ratom, right?  It contains the application state and it must be `reset!` to the value 
-returned by the handler. Here's the sequence carried out by 
-re-frame for each event which is handled: 
+Well, `app-db` is a ratom, right?  It contains the application state and, after each event handler runs, it must be `reset!` to the newly returned value. Here's the sequence carried out by 
+re-frame for each event: 
   1. extract the value (a map) from `app-db` (a ratom)
-  2. call the event handler with this `db` value as the first argument
-  3. `reset!` to returned value back into `app-db`
+  2. call the registered event handler with this `db` value as the first argument
+  3. `reset!` the returned value back into `app-db`
 
-So, you only get to live in your nice pure, ascetic functional programmer world because re-frame is looking after the necessary side-effect on `app-db`.
+So, we get to live in our ascetic functional world because re-frame is looking after the necessary side-effect on `app-db`.
 
 ### Et tu, React?
 
 Turns out it's the same pattern with Reagent/React.
 
-You write a nice pure component:
+We get to write a nice pure component:
 ```clj
 (defn say-hi
   [name]
   [:div "Hello " name])
 ```
-and Reagent/React mutates the DOM for you. The framework is looking 
+and Reagent/React mutates the DOM for us. The framework is looking 
 after the "necessary side-effects".
 
 ### Pattern Structure
 
-Pause and look back at `say-hi`. I'd like you to view it through the following prism:  it is a pure 
+Pause and look back at `say-hi`. I'd like you to view it through the following lens:  it is a pure 
 function which **returns a description of the side-effects required**. It says: add a div element 
 to the DOM.
 
@@ -161,7 +160,7 @@ Here is an impure handler:
        (assoc db :flag true)))
 ```
 
-Here it is re-written so it is pure: 
+Here it is re-written so as to be pure: 
 ```clj
 (register-handler
    :my-event
@@ -213,7 +212,7 @@ Time for the next step.
 So far we've been experimenting with `side-effects` but that's only one half of the picture. There 
 are actually [two concepts at play here](http://tomasp.net/blog/2014/why-coeffects-matter/):
   - **Effects** - what your event handler does to the world  (aka side-effects)
-  - **Coeffects** - what your event handler requires from the world  (aka [side-causes]((http://blog.jenkster.com/2015/12/what-is-functional-programming.html)))
+  - **Coeffects** - what your event handler requires from the world  (aka [side-causes](http://blog.jenkster.com/2015/12/what-is-functional-programming.html))
   
 So now we'll talk about the 2nd part:  `coeffects`
 
@@ -258,11 +257,11 @@ So the 1st parameter to the event handler, `world`, is the "state of the world" 
 
 ### Alternative Worlds
 
-This rewrite means that `world` can now be more than `db`.  It is now whatever "computation context" 
+This rewrite means that `world` can now be more than `db`.  It is now whatever "computational context" 
 the handler needs to perform its computation. Most of the time, 
 that's just what's in app-db, but "other aspects of the computation context" are possible.
 
-For example, what if a handler needed to know the current datetime?  Or, it needed a random number. Or, what if some state 
+For example, what if a handler needed to know the current datetime?  Or, it needed a random number? Or, what if some state 
 was stored in a DataScript database?  
 
 All possible, but you must know how "new worlds" are created ...
@@ -286,10 +285,10 @@ But, don't be fooled.  `re-frame.core/register-handler` exists for only one
 reason: to install the `pure` middleware on all your handlers in the 
 right place within the stack. [Here's proof](https://github.com/Day8/re-frame/blob/f821c998580bbc0cca7b04c3a6970348c7897b4e/src/re_frame/core.cljs#L43-L49)
 
-It is `pure` which does the important work. First, it takes the value out of 
+It is `pure` middleware which does the important work. First, it takes the value out of 
 `app-db`, **makes it "the world" by providing 
 it to the event handler as the first argument** and then, after the handler returns, it is again 
-`pure` which uses `swap!` to mutate `app-db`. 
+`pure` which uses `reset!` to mutate `app-db`. 
 
 > So, `pure` is that bit of re-frame which does BOTH effects and coeffects.  It obtains and provides
 `db` to an event handler and, afterwards, it does the "necessary side-effecting" to put data back into `app-db`. 
@@ -326,7 +325,7 @@ Below I provide a specific solution for `fx` but before we get there:
 `fx` is going to be an alternative for `pure`.
 
 You will continue to use `pure` for regular
-handlers whose effects and coeffects are limited to `app-db`.  
+handlers whose effects and coeffects are limited to `app-db`. No change there.  
 
 But you will use `fx` for event handlers which need additional effects and coeffects. 
 
@@ -334,8 +333,7 @@ But you will use `fx` for event handlers which need additional effects and coeff
  
 A new registration function,  `re-frame.core/register-handler-fx` (notice that `-fx` on the end),  will invisibly add `fx` to the middleware stack of the registered handler.
 
-Aside: **remember that each event handler has its own middleware stack**.  Some can be `pure` stacks, and some `fx` stacks. 
-
+Aside: **remember that each event handler has its own middleware stack**.  So, some can have a `pure` stack, and some `fx` stacks. 
 
 Use will look like this: 
 ```clj
@@ -356,8 +354,8 @@ He's in career-best form".  Honestly, its pearls before swine.
 
 `fx` will need to: 
   1.  provide a `world` of `{:db db}` . This is what the rest of the 
-      middleware stack will see, including the handler being registered. 
-  2.  interpret and action the side effects returned by the handler
+      middleware stack will see, including the handler being registered
+  2.  action the side effects described in the data returned by the handler
       
 Here is an initial sketch of `fx` in code:
 ```clj
@@ -371,10 +369,10 @@ Here is an initial sketch of `fx` in code:
        (if-let [db (:db result)]
           (reset! app-db db))))
 ```
-If writing middleware is a mystery to you, it doesn't matter. Just know that we now 
+If writing middleware is a mystery to you, do not be alarmed. Just know that we now 
 have to solve a problem: how should `fx` action the side effects returned by an event handler.
 
-`fx` may get a `return` value like:
+`fx` may get a handler `return` value like:
 ```
 {:db  X
  :http  Y
@@ -382,21 +380,21 @@ have to solve a problem: how should `fx` action the side effects returned by an 
 ```
  
 The `:db` part is easy. But 
-what about `:http` and `:dispatch`.  And what to do if `result`contains a key like `:abc`? The set of possible effects is open ended. 
+what about `:http` and `:dispatch`.  And what to do if `result` contains a key like `:abc`? The set of possible effects is open ended. 
 
 ### Solutions  
 
-re-frame provides a function of registering handlers for effects: `reg-fx`
+re-frame provides a plugable way of registering handlers for effects: `reg-fx`
 
-Here's how you'd use reg-fx:
+Example use:
 ```clj
 (re-frame.core/reg-fx
-   :http                 ;; the key (in an effects map)
-   (fn [val]             ;; this handler knows how to handle :http
+   :http                 ;; the key (in an effects map) which this handler can action
+   (fn [val]             ;; the handler function - val is the value of the key
        ....))
 ```
 
-If `fx` was subsequently processing a returned effects map containing an `:http` key, it would look up the handler registered for `:http` and it would call it, passing in the value of that key as the one argument. 
+If `fx` was processing an effects map containing an `:http` key, it would look up the handler registered for `:http` and it would call it, passing in the value of that key as the one argument.
 
 Just to be clear, if the effect looked like:
 ```clj 
