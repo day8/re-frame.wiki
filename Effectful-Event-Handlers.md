@@ -81,10 +81,10 @@ Event handlers implement the control logic of your re-frame app, and that
 means dealing with the mutative world of servers, databases, 
 windows.location, cookies, etc.
 
-There's just no getting around that. Sounds like we're stuck. No solution?
+There's just no getting around that. So it sounds like we're stuck. No solution?
 
 Well, luckily a small twist in the tale makes a profound difference. Instead of creating event handlers 
-which **do** side-effects, we'll get them to **cause** side-effects.
+which **do** side-effects, we'll instead get them to **cause** side-effects.
 
 ### Doing vs Causing
 
@@ -103,8 +103,7 @@ the necessary side-effecting.
 
 Wait on.  What "necessary side-effecting"?
 
-Well, `app-db` is a ratom, right?  It contains the application state and, after each event handler runs, it must be `reset!` to the newly returned value. Here's the sequence carried out by 
-re-frame for each event: 
+Well, `app-db` is a ratom, right?  It contains the application state and, after each event handler runs, it must be `reset!` to the newly returned value.  re-frame's steps for each event are: 
   1. extract the value (a map) from `app-db` (a ratom)
   2. call the registered event handler with this `db` value as the first argument
   3. `reset!` the returned value back into `app-db`
@@ -251,13 +250,13 @@ or perhaps like this (shrug):
        (assoc-in [:dispatch] [:do-something-else 3]))))
 ```
 
-So the 1st parameter to the event handler, `world`, is the "state of the world" or 
+So the 1st parameter to the event handler, `world`, is the "state of the world" or the
 "computational context" in which the handler is to run. It is the coeffect. 
 
 
 ### Alternative Worlds
 
-This rewrite means that `world` can now be more than `db`.  It is now whatever "computational context" 
+This rewrite means that `world` can now be more than `db`.  It can include whatever other "computational context" 
 the handler needs to perform its computation. Most of the time, 
 that's just what's in app-db, but "other aspects of the computation context" are possible.
 
@@ -273,7 +272,7 @@ run. A brand spanking new world.  And it is the event handler's
 middleware stack which makes that happen.
  
 This can be a surprise to even experienced re-frame users. After all, 
-look at this event handler ... there's no apparent middleware: 
+look at this event handler registration ... there's no apparent middleware: 
 ```clj
 (register-handler
    :my-event         ;; no apparent middleware !!!!!
@@ -322,10 +321,10 @@ Below I provide a specific solution for `fx` but before we get there:
 
 ### Meet `fx`
 
-`fx` is going to be an alternative for `pure`.
+`fx` will be an alternative for `pure`.
 
 You will continue to use `pure` for regular
-handlers whose effects and coeffects are limited to `app-db`. No change there.  
+handlers whose effects and coeffects are limited to `app-db`. No change there.
 
 But you will use `fx` for event handlers which need additional effects and coeffects. 
 
@@ -380,7 +379,7 @@ solve a problem: how should `fx` action the side effects returned by an event ha
 ```
  
 Actioning the `:db` part would be straightforward. But 
-what about `:http` and `:dispatch`.  And what to do if `result` contains a key like `:abc`? The set of possible effects is open ended. 
+what about `:http` and `:dispatch`?  And what to do if `result` contains the key `:abc`? The set of possible effects is open ended. 
 
 ### Solutions  
 
@@ -396,7 +395,7 @@ Example use:
 
 So, to process an effects map, `fx` finds all the keys in the map (:http :dispatch :db ?), looks up the associated handler for each,  and calls these handlers, passing in the value of that key as the one argument.
 
-Just to be clear, if the effect looked like:
+Just to be clear, if the returned effects looked like:
 ```clj 
 {:db  {}
  :dispatch  [:they-said-yes]
@@ -418,6 +417,7 @@ At this point, `fx` does not allow you to control the order in which side effect
 
 If it were to be needed, it would be handled by allowing handler to return a vector of maps. The effects in each map would be handled in the order supplied. 
 
+Like this:
 ```
 (fn event-handler 
   [world event-v]
@@ -425,7 +425,7 @@ If it were to be needed, it would be handled by allowing handler to return a vec
    {:http  {:method :get  :url "http://dark.google.com/" }])   
 ```
 
-### Plugability 
+### Plug-ability 
 
 You don't always want effects to be actioned.  Sometimes, if you are
 testing or debugging, you want effects to become noops. 
