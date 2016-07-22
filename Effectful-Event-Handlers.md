@@ -55,7 +55,7 @@ Sure, this approach works. But that dirty great big side-effect doesn't come for
 
 Both of those impure event handlers will work.  So what's the problem? 
  
-In theory, a re-frame application proceeds step by step, like a reduce: 
+A re-frame application proceeds step by step, like a reduce. From the README: 
 
 > at any one time, the value in app-db is the result of performing a reduce over the entire 
 > collection of events dispatched in the app up until that time. The combining 
@@ -69,22 +69,22 @@ And, it is hard to test these impure handlers. Did the handler GET the right URL
 Did it dispatch the right event?  Now we have to start mocking things out. Everything
 gets harder.
 
-So, if you use impure handlers, you end up with a small collection of 
+So, impure handlers cause a small collection of 
 irritating paper cuts. It isn't a disaster, but we'd like to do better.
 
 
 ### Why All The Side Effects?
 
-Side-effecting event handlers are inevitable. Event handlers implement the control logic
-in your re-frame app, and that means dealing with the mutative world of servers, databases, 
+Side-effecting event handlers are inevitable. 
+
+Event handlers implement the control logic of your re-frame app, and that 
+means dealing with the mutative world of servers, databases, 
 windows.location, cookies, etc.
 
-There's just not a lot of getting around that.
+There's just no getting around that. Sounds like we're stuck. No solution?
 
-Sounds a dire diagnosis?  No solution?
-
-Well, it turns out there is a solution.  There is a way to create pure event handlers 
-which **cause** effects, without actually **doing** the side-effects.
+Well, luckily a small twist in the tale makes a profound difference. Instead of creating event handlers 
+which **do** side-effects, we'll get them to **cause** side-effects.
 
 ### Doing vs Causing
 
@@ -109,7 +109,7 @@ re-frame for each event:
   2. call the registered event handler with this `db` value as the first argument
   3. `reset!` the returned value back into `app-db`
 
-So, we get to live in our ascetic functional world because re-frame is looking after the necessary side-effect on `app-db`.
+So, we get to live in our ascetic functional world because re-frame is looking after the "necessary side-effects" on `app-db`.
 
 ### Et tu, React?
 
@@ -172,7 +172,7 @@ The handler is returning a data structure which describes two side-effects:
   1. update app-db (application state) with this new `db` value
   2. dispatch an event
 
-Above, the impure handler **caused** a `dispatch` side-effect, while the pure handler **described** 
+Above, the impure handler **did** a `dispatch` side-effect, while the pure handler **described** 
 a `dispatch` side-effect.
 
 
@@ -201,7 +201,7 @@ the pure, descriptive way:
         :db   (assoc db :flag true)}))
 ```
 
-Again, the old way **causes** a side-effect (Booo!) and the new way **describes**, declaratively,
+Again, the old way **did** a side-effect (Booo!) and the new way **describes**, declaratively,
 in data, the side-effects required (Yaaa!). 
 
 
