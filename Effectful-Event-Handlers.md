@@ -18,7 +18,7 @@ First, the good...
 
 Here we register a pure event handler:
 ```clj
-(register-handler
+(reg-event
    :my-event
    (fn [db [_ a]]    ;; <--- lovely and pure
        (assoc db :flag true)))
@@ -30,7 +30,7 @@ Now, to the more troublesome...
 
 This handler is not pure: 
 ```clj
-(register-handler
+(reg-event
    :my-event
    (fn [db [_ a]]
        (dispatch [:do-something-else 3])    ;; oops, side-effect
@@ -41,7 +41,7 @@ has a side-effect. That `dispatch` queues up another event to be processed. It c
 
 And, this is not pure either: 
 ```clj
-(register-handler
+(reg-event
    :my-event
    (fn [db [_ a]]
        (GET "http://json.my-endpoint.com/blah"   ;; dirty great big side-effect
@@ -90,7 +90,7 @@ which **do** side-effects, we'll instead get them to **cause** side-effects.
 
 Above, I claimed that this `fn` event handler was pure:
 ```clj
-(register-handler
+(reg-event
    :my-event
    (fn [db _]
        (assoc db :flag true)))
@@ -152,7 +152,7 @@ So, how would it look if event handlers returned side-effects, declaratively, in
 
 Here is an impure handler:   
 ```clj
-(register-handler
+(reg-event
    :my-event
    (fn [db [_ a]]
        (dispatch [:do-something-else 3])    ;; Eeek, side-effect
@@ -161,7 +161,7 @@ Here is an impure handler:
 
 Here it is re-written so as to be pure: 
 ```clj
-(register-handler
+(reg-event
    :my-event
    (fn [db [_ a]]
       {:db  (assoc db :flag true)          ;; side-effect we want on db
@@ -179,7 +179,7 @@ a `dispatch` side-effect.
 
 The impure way:
 ```clj
-(register-handler
+(reg-event
    :my-event
    (fn [db [_ a]]
        (GET "http://json.my-endpoint.com/blah"   ;; dirty great big side-effect
@@ -190,7 +190,7 @@ The impure way:
 
 the pure, descriptive way:
 ```clj
-(register-handler
+(reg-event
    :my-event
    (fn [db [_ a]]
        {:http {:method :get
@@ -220,7 +220,7 @@ So now we'll talk about the 2nd part:  `coeffects`
 
 Above, I proposed this event handler:
 ```clj
-(register-handler
+(reg-event
    :my-event
    (fn [db [_ a]]
       {:db  (assoc db :flag true)          ;; side-effect we want on db
@@ -233,7 +233,7 @@ key `:db` has the value in  `app-db`.
 
 So, we rewrite our handler like this:
 ```clj
-(register-handler
+(reg-event
    :my-event
    (fn [world [_ a]]    ;; world, not db as parameter 
      {:db       (assoc (:db world) :flag  true)         
@@ -242,7 +242,7 @@ So, we rewrite our handler like this:
 
 or perhaps like this (shrug):
 ```clj
-(register-handler
+(reg-event
    :my-event
    (fn [world [_ a]]      ;; world, not db as parameter 
      (-> world            ;; world is {:db db}
@@ -274,13 +274,13 @@ middleware stack which makes that happen.
 This can be a surprise to even experienced re-frame users. After all, 
 look at this event handler registration ... there's no apparent middleware: 
 ```clj
-(register-handler
+(reg-event
    :my-event         ;; no apparent middleware !!!!!
    (fn [db _]
        (assoc db :flag true)))
 ```
 
-But, don't be fooled.  `re-frame.core/register-handler` exists for only one 
+But, don't be fooled.  `re-frame.core/reg-event` exists for only one 
 reason: to install the `pure` middleware on all your handlers in the 
 right place within the stack. [Here's proof](https://github.com/Day8/re-frame/blob/f821c998580bbc0cca7b04c3a6970348c7897b4e/src/re_frame/core.cljs#L43-L49)
 
@@ -328,15 +328,15 @@ handlers whose effects and coeffects are limited to `app-db`. No change there.
 
 But you will use `fx` for event handlers which need additional effects and coeffects. 
 
-`pure` is largely invisible because it gets "installed" by  `re-frame.core/register-handler`. So too it will be for `fx`. 
+`pure` is largely invisible because it gets "installed" by  `re-frame.core/reg-event`. So too it will be for `fx`. 
  
-A new registration function,  `re-frame.core/register-handler-fx` (notice that `-fx` on the end),  will invisibly add `fx` to the middleware stack of the registered handler.
+A new registration function,  `re-frame.core/reg-event-fx` (notice that `-fx` on the end),  will invisibly add `fx` to the middleware stack of the registered handler.
 
 Aside: **remember that each event handler has its own middleware stack**.  So, some can have a `pure` stack, and some `fx` stacks. 
 
 Use will look like this: 
 ```clj
-(register-handler-fx      ;; <-- use alternative registration (-fx on the end)
+(reg-event-fx      ;; <-- use alternative registration (-fx on the end)
    :my-event
    (fn [world [_ a]]    ;; world, instead of db     
      {:db       (assoc (:db world) :flag  a)         
