@@ -415,15 +415,16 @@ There isn't an ordering.
 
 At this point, `fx` does not allow you to control the order in which side effects occur.  It is arbitrary. If you feel you need ordering - really need it - then please open an issue and explain the usecase. Ordering isn't in `fx` currently, because we don't have a usecase. 
 
-If it were to be needed, it would be handled by allowing handler to return a vector of maps. The effects in each map would be handled in the order supplied. 
+If it were to be needed, it might be handled by: 
+  - allowing metadata to be added to `:effects` map indicating ordering.  
+  - by perhaps allowing event handlers to return an `array-map` to provide an ordering of effects?  
 
-Like this:
-```
-(fn event-handler 
-  [world event-v]
-  [{:db  (assoc (:db world) :flag true)}
-   {:http  {:method :get  :url "http://dark.google.com/" }])   
-```
+Perhaps allow for `reg-fx` to optionally supply two functions:
+   - a pre-process fn    <--- new 
+   - the handler as already discussed. 
+
+The pre-process fn would take a `context` argument and return a `context`.  In this way, the `pre-process` fn could do any necessary rework of `:effects`, including adding metadata about sorting.  A lot of possibilities.  But not needed yet.  And it can be added later as usecases appear.
+
 
 ### Plug-ability 
 
