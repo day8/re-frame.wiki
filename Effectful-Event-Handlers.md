@@ -18,7 +18,7 @@ First, the good...
 
 Here we register a pure event handler:
 ```clj
-(reg-event
+(reg-event-db
    :my-event
    (fn [db [_ a]]    ;; <--- lovely and pure
        (assoc db :flag true)))
@@ -30,7 +30,7 @@ Now, to the more troublesome...
 
 This handler is not pure: 
 ```clj
-(reg-event
+(reg-event-db
    :my-event
    (fn [db [_ a]]
        (dispatch [:do-something-else 3])    ;; oops, side-effect
@@ -41,7 +41,7 @@ has a side-effect. That `dispatch` queues up another event to be processed. It c
 
 And, this is not pure either: 
 ```clj
-(reg-event
+(reg-event-db
    :my-event
    (fn [db [_ a]]
        (GET "http://json.my-endpoint.com/blah"   ;; dirty great big side-effect
@@ -90,7 +90,7 @@ which **do** side-effects, we'll instead get them to **cause** side-effects.
 
 Above, I claimed that this `fn` event handler was pure:
 ```clj
-(reg-event
+(reg-event-db
    :my-event
    (fn [db _]
        (assoc db :flag true)))
@@ -152,7 +152,7 @@ So, how would it look if event handlers returned side-effects, declaratively, in
 
 Here is an impure handler:   
 ```clj
-(reg-event
+(reg-event-db
    :my-event
    (fn [db [_ a]]
        (dispatch [:do-something-else 3])    ;; Eeek, side-effect
@@ -179,7 +179,7 @@ a `dispatch` side-effect.
 
 The impure way:
 ```clj
-(reg-event
+(reg-event-db
    :my-event
    (fn [db [_ a]]
        (GET "http://json.my-endpoint.com/blah"   ;; dirty great big side-effect
@@ -235,52 +235,45 @@ So, we rewrite our handler like this:
 ```clj
 (reg-event
    :my-event
-   (fn [world [_ a]]    ;; world, not db as parameter 
-     {:db       (assoc (:db world) :flag  true)         
+   (fn [coeffect [_ a]]    ;; coeffect, not db as parameter 
+     {:db       (assoc (:db coeffect) :flag  true)         
       :dispatch [:do-something-else 3]}))
 ```
 
-or perhaps like this (shrug):
-```clj
-(reg-event
-   :my-event
-   (fn [world [_ a]]      ;; world, not db as parameter 
-     (-> world            ;; world is {:db db}
-       (assoc-in [:db :flag]  true)         
-       (assoc-in [:dispatch] [:do-something-else 3]))))
-```
-
-So the 1st parameter to the event handler, `world`, is the "state of the world" or the
-"computational context" in which the handler is to run. It is the coeffect. 
+So the 1st parameter to the event handler, `coeffect`, is the "state of the world" or the
+"computational context" in which the handler is to run. It should hold the resources/inputs 
+needed by the event handler to get its job done. 
 
 
 ### Alternative Worlds
 
-This rewrite means that `world` can now be more than `db`.  It can include whatever other "computational context" 
-the handler needs to perform its computation. Most of the time, 
-that's just what's in app-db, but "other aspects of the computation context" are possible.
+This rewrite means that `coeffect` can now be more than `db`.  It can include whatever other "resources" 
+the handler needs to perform its computation. Much of the time, 
+that's just what's in app-db, but "other aspects of the computation context" are possible. For example, sometimes a handler might need:
+  - to know the current datetime
+  - a random number or a GUID
+  - access to a DataScript database
+  - to know the current value of `windows.location`
+  - to obtain data from LocalStore
 
-For example, what if a handler needed to know the current datetime?  Or, it needed a random number? Or, what if some state 
-was stored in a DataScript database?  
+All possible, but you must know how "coeffect" is created ...
 
-All possible, but you must know how "new worlds" are created ...
+### New coeffects
 
-### New Worlds
-
-A "new world" is created each and every time an event handler is 
-run. A brand spanking new world.  And it is the event handler's 
-middleware stack which makes that happen.
+A "new coeffect" is created each and every time an event handler is 
+run. A brand spanking new coeffect.  And it is the event handler's 
+interceptor stack which makes that happen.
  
 This can be a surprise to even experienced re-frame users. After all, 
-look at this event handler registration ... there's no apparent middleware: 
+look at this event handler registration ... there's no apparent interceptors: 
 ```clj
 (reg-event
-   :my-event         ;; no apparent middleware !!!!!
+   :my-event         ;; no apparent interceptors!!!!!
    (fn [db _]
        (assoc db :flag true)))
 ```
 
-But, don't be fooled.  `re-frame.core/reg-event` exists for only one 
+But, don't be fooled.  `re-frame.core/reg-event-db` exists for only one 
 reason: to install the `pure` middleware on all your handlers in the 
 right place within the stack. [Here's proof](https://github.com/Day8/re-frame/blob/f821c998580bbc0cca7b04c3a6970348c7897b4e/src/re_frame/core.cljs#L43-L49)
 
