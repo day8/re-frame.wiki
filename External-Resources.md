@@ -6,6 +6,8 @@ If you have something interesting to show (an example, a technique, a resource),
   flux-challenge is "a frontend challenge to test UI architectures and solutions". This is ClojureScript + re-frame version.
 * [fractalify](https://github.com/madvas/fractalify/) 
   An entertainment and educational webapp for creating & sharing fractal images 
+* [imperimetric](https://github.com/Dexterminator/imperimetric)
+  Webapp for converting texts with some system of measurement to another, such as imperial to metric.
 * Server Side rendering of re-frame apps via [Carousel Apps](https://carouselapps.com/2015/09/14/isomorphic-clojurescriptjavascript-for-pre-rendering-single-page-applications-part-2/), [David Tanzer](http://davidtanzer.net/server_side_rendering_with_re_frame) and  [Yogthos](http://yogthos.net/posts/2015-11-24-Serverside-Reagent.html)
 *  [A Video Tour](https://carouselapps.com/2015/12/02/tour-of-the-source-code-of-ninja-tools/) of the Source Code of Ninja Tools
 
