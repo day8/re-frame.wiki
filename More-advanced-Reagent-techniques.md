@@ -15,6 +15,9 @@ Of Interest:
   - Example Of Using DangerouslySetInnerHTML
     https://groups.google.com/forum/#!topic/reagent-project/PMZPUy5yBCc
 
+  - On `index` as the key for a reagent component
+    https://stackoverflow.com/questions/37164091/how-do-i-loop-through-a-subscribed-collection-in-re-frame-and-display-the-data-a/37186230#37186230
+
 
 ## Small FAQs:
 
