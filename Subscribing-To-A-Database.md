@@ -126,7 +126,7 @@ It turns out that this is a surprisingly flexible and clean approach. And pretty
 
 For example, if you are using rethinkdb, which supports queries which yield "change feeds" over time, rather than a one-off query result, you have to actively close such queries when they are no longer needed. That's easy to do in our cleanup code.
 
-We can source some data from both Postgress and firebase in the one app, using the same pattern. All remote data access is done in the same way.
+We can source some data from both PostgreSQL and firebase in the one app, using the same pattern. All remote data access is done in the same way.
 
 Because query results are `dispatched` to an event handler, you have a lot of flexibility about how you process them. 
 
