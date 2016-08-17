@@ -22,7 +22,7 @@ All good but ... SPAs are seldom completely self contained data-wise.
 
 There's a continuum between apps which are 100% standalone data-wise, and those where remote data is utterly central to the app's function.  In this page, we're exploring the remote-data-centric end of this continuum.
 
-And just to be clear, when I'm talking about remote data, I'm thinking of data luxuriating in remote databases like firebase, rethinkdb, Postgress, Datomic, etc - data sources that an app must query and mutate.
+And just to be clear, when I'm talking about remote data, I'm thinking of data luxuriating in remote databases like firebase, rethinkdb, PostgreSQL, Datomic, etc - data sources that an app must query and mutate.
 
 So, the question is: how would we integrate this kind of remote data into an app when re-frame seems to have only one source of data: `app-db`?  How do we introduce a second or even third source of data?  How should we `subscribe` to this remote data, and how would we `update` it?
 
