@@ -1,10 +1,6 @@
 [[Home]]
 
-Middleware:
-  - [[Using Handler Middleware]]
-  - [[Writing Handler Middleware]]
-
-Patterns And Tutorials:
+Tutorials:
  - [[Solve the CPU hog problem]]
  - [[Talking To Servers]]
  - [[Bootstrap An Application]]
@@ -24,6 +20,9 @@ Patterns And Tutorials:
 General:
  - [[External Resources]]
  - [[FAQ]]
+
+Prior Versions:
+  - [[Prior v0.8.0]]
  
 Reagent:
   - [[Creating Reagent Components]]
