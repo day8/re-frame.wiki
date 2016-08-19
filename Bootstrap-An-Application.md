@@ -1,4 +1,4 @@
-> This document is awaiting a rewrite - it is out of date.  (It does not use features/techniques introduced in v0.8.0) <br>
+> This document is awaiting a rewrite - it is out of date.  (It does not use features/techniques introduced in version 0.8.0) <br>
 > Once rewritten, it will be [moved within the repo](https://github.com/Day8/re-frame/tree/master/docs)
 
 --
