@@ -1,3 +1,9 @@
+> This document is awaiting a rewrite - it is out of date.  <br>
+> The approach explained below will still work,  but version 0.8.0 introduced new features/techniques meaning there's now a more modern way to do things. <br>
+> Once rewritten, it will be [moved within the repo](https://github.com/Day8/re-frame/tree/master/docs)
+
+-- 
+
 This page describes a simple and effective technique for debugging re-frame apps. It proposes a particular combination of tools. By the end, you'll be better at dominos. 
 
 ## Know The Beast!
