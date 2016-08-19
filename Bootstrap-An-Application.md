@@ -1,3 +1,8 @@
+> This document is awaiting a rewrite - it is out of date.  (It does not use features/techniques introduced in v0.8.0) <br>
+> Once rewritten, it will be [moved within the repo](https://github.com/Day8/re-frame/tree/master/docs)
+
+--
+
 To bootstrap a re-frame application, you need to:
   1. register handlers (subscription and event handlers)
   2. kickstart reagent (views)
