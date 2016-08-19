@@ -1,9 +1,4 @@
-#### Event Handler Middleware:
-- [[Using Handler Middleware]]
-- [[Writing Handler Middleware]]
-
-
-#### Patterns And Tutorials:
+#### Tutorials:
 
   - [[Solve the CPU hog problem]]
   - [[Talking To Servers]]
@@ -20,6 +15,11 @@
   - [[Undo & Redo]]
   - [[Subscribing To A Database]]
   - [[reg-sub]]
+
+#### Older Versions
+
+[[Prior v0.8.0]]
+
 
 #### General:
   - [[External Resources]]
