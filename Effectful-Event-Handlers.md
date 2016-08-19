@@ -1,3 +1,9 @@
+> Please don't read this page - it has been superseded.    <br>
+> Look instead at the [more official documentation](https://github.com/Day8/re-frame/tree/master/docs)
+<br>
+
+-----
+
 > This page describes features in the v0.8.0 release of re-frame.
 > Comment and discussion on this feature is [happening here](https://github.com/Day8/re-frame/issues/174).
 > Please feel free to correct any typos and mistakes. Thanks.
