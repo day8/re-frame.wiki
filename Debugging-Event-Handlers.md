@@ -1,3 +1,10 @@
+> This document is awaiting a rewrite - it is out of date.  <br>
+> The approach explained below will still work,  but version 0.8.0 introduced new features/techniques meaning there's now a more modern way to do things. <br>
+> Once rewritten, it will be [moved within the repo](https://github.com/Day8/re-frame/tree/master/docs)
+
+-- 
+
+
 This page describes useful techniques for debugging re-frame's event handlers.
 
 Event handlers are fairly central to a re-frame app. Only event handlers can update `app-db`, to "step" an application "forward" from one state to the next. 
