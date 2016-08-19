@@ -1,3 +1,10 @@
+> This document is awaiting a rewrite - it is out of date.  <br>
+> The approach explained below will still work,  but version 0.8.0 introduced new features/techniques meaning there's now a more modern way to do things. <br>
+> Once rewritten, it will be [moved within the repo](https://github.com/Day8/re-frame/tree/master/docs)
+
+-- 
+
+
 This page describes how a re-frame app might "talk" to backend servers.
 
 Let's assume there's a json-returning server endpoint at "http://json.my-endpoint.com/blah". We want to GET from that endpoint and put a processed version of the returned json into `app-db`. 
