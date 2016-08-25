@@ -5,7 +5,6 @@
   - [[Debugging]]
   - [[Testing]]
   - [[Alternative dispatch, routing & handling]]
-  - [[A Larger App]]
   - [[Using Stateful JS Components]]
   - [[Macros  WIP]]
   - [[Dynamic Subscriptions]]
