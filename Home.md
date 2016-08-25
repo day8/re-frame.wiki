@@ -1,7 +1,6 @@
 #### Tutorials:
 
   - [[Solve the CPU hog problem]]
-  - [[Bootstrap An Application]]
   - [[Debugging Event Handlers]]
   - [[Debugging]]
   - [[Testing]]
