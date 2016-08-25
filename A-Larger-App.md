@@ -1,3 +1,6 @@
+> This document is out of date.  <br>
+> A more modern version can be found [within the repo](https://github.com/Day8/re-frame/tree/master/docs)
+
 ## Simpler Apps
 
 To build a re-frame app, you:
