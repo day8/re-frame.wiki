@@ -10,7 +10,6 @@
   - [[Dynamic Subscriptions]]
   - [[Eek! Performance Problems]]
   - [[Subscribing To A Database]]
-  - [[reg-sub]]
 
 #### Older Versions
 
