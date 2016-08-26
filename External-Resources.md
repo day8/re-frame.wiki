@@ -14,6 +14,6 @@ If you have something interesting to show (an example, a technique, a resource),
 
 * [React Native apps with Reagent and re-frame](https://github.com/drapanjanas/re-natal)
 * [Isomorphic re-frame](https://carouselapps.com/2015/12/13/prerenderer-0-2-0-released/)
-
+* [Memory Hole](https://github.com/yogthos/memory-hole) A small issue tracking app written with Luminus and re-frame
 
 
