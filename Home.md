@@ -9,7 +9,6 @@
   - [[Macros  WIP]]
   - [[Dynamic Subscriptions]]
   - [[Eek! Performance Problems]]
-  - [[Subscribing To A Database]]
 
 #### Older Versions
 
