@@ -197,49 +197,8 @@ See Colin Yates' [exploratory repo here](https://github.com/yatesco/re-frame-sti
 
 
 
-### 5. How can I Inspect app-db?
 
-**Question**
-
-How can I inspect the contents of `app-db`?  Maybe from figwheel.
-
-**Answer**
-
-The short answer is to inspect:  `re-frame.db/app-db`
-
-The longer answer is: "are you sure you need to?".  First, you seldom want to inspect all of `app-db`. And, second, inspecting via figwheel will be clumsy. 
-
-Instead, you probably want to inspect a part of `app-db`. And you probably want to inspect it in the GUI itself.
-
-Here is a useful technique from @escherize. Add something like this to the hiccup of your view ...
-```
-[:pre (with-out-str (pprint @interesting))] 
-```
-This assumes that @interesting is the value (ratom or subscription) you want to observe (note the @ in front).
-
-`pprint` output is nice to read, but not compact. For a more compact view, do this: 
-```
-[:pre (pr-str @some-atom)]      ;; using pr-str instead of pprint
-```
-
-If you choose to use `pprint` then you'll need to `require` it in at the top of your view.cljs:
-```
-[cljs.pprint :refer [pprint]]
-```
-
-@yogthos' [excellent json-html library](https://github.com/yogthos/json-html) has an even slicker presentation (at the expense of more screen real estate, and the need to include specific CSS).
-
-Finally, combining the short and long answers, you could even do this:
-```
-[:pre (with-out-str (pprint @re-frame.db/app-db))]    ;; see everything!
-
-or 
-
-[:pre (with-out-str (pprint (:part @re-frame.db/app-db)))]    ;; see a part of it!
-```
-
-
-### 6. Dispatched Events Are Null
+### 5. Dispatched Events Are Null
 
 **Question**
 
