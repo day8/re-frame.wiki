@@ -2,7 +2,7 @@
 > [within the repo](https://github.com/Day8/re-frame/tree/master/docs/FAQs)
 
 
-### 1. Why Can't I access Subscriptions From Event Handlers?
+## 1. Why Can't I access Subscriptions From Event Handlers?
 
 **Question**
 
@@ -52,7 +52,7 @@ So now `my-query` is available for use by event handlers, free of the `reaction`
 
 And, yes, come the revolution, I'm sure we'll be the first ones against the wall. :-)
 
-### 3. Why Can't I Call dispatch-sync In An Event Handler?
+## 2. Why Can't I Call dispatch-sync In An Event Handler?
 
 **Question**
 
@@ -106,7 +106,7 @@ re-frame detects nested handler calls and will produce a warning if it occurs. T
 
 
 
-### 4. How can I denormalise data within a re-frame application?
+## 2. How can I denormalise data within a re-frame application?
 
 **Question**
 
