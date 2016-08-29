@@ -7,7 +7,6 @@ Tutorials:
  - [[Testing]]
  - [[Container Component Macro Ideas]]
  - [[Alternative dispatch, routing & handling]]
- - [[Using Stateful JS Components]]
  - [[Macros  WIP]]
  - [[Dynamic Subscriptions]]
  - [[Eek! Performance Problems]]
