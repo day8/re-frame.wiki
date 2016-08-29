@@ -1,5 +1,8 @@
-**N.B. This tutorial relies on knowledge and understanding of re-frame and Reagent. It's recommended to become comfortable with the other material in the wiki before reading this tutorial.** This page is a first draft.
+> This document is awaiting a rewrite - it is out of date.  <br>
+> The approach explained below will still work,  but version 0.8.0 introduced new features/techniques meaning there's now a more modern way to do things. <br>
+> Once rewritten, it will be [moved within the repo](https://github.com/Day8/re-frame/tree/master/docs)
 
+---
 ## Introduction
 
 Re-frame uses subscriptions to transfer data from the app-db to the view. You register subscriptions with `register-sub` by providing them a name and a handler function You subscribe to them in the view, by calling `subscribe` with the subscription name in a vector. You can also pass additional parameters to the handler function by passing them in the vector. Here's a short example:
