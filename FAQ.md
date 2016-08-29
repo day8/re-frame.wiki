@@ -1,3 +1,7 @@
+> This document is being progressively moved to <br>
+> [within the repo](https://github.com/Day8/re-frame/tree/master/docs/FAQs)
+
+
 ### 1. Why Can't I access Subscriptions From Event Handlers?
 
 **Question**
