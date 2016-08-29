@@ -122,14 +122,3 @@ One way is to use a [form-2](https://github.com/Day8/re-frame/wiki/Creating-Reag
 See Colin Yates' [exploratory repo here](https://github.com/yatesco/re-frame-stiching-together) for more info.
 
 
-
-
-### N. Can I Add An FAQ Entry?
-
-**Question**
-
-I'd like to add an FAQ question and answer. Can I do that?
-
-**Answer**
-
-Yes, please put one here if you think it useful!  Then open an issue to get it reviewed.  Many Thanks!!
