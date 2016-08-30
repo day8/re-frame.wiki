@@ -1,7 +1,7 @@
-> **NOTE**: This page is not about [ring middleware](https://github.com/ring-clojure). Instead, it is about re-frame middleware used in the client. So, nothing to do with servers processing requests.
+> In v0.8.0 of re-frame, Middleware was replaced by Interceptors. <br>
+> So this document is no longer current, and has been retained only as a record.
 
-<br/>
-
+-- 
 re-frame allows you to wrap `event handlers` in `Middleware`.
 
 In response, we might wonder "What is Middleware?" and "Why do I need it"? 
