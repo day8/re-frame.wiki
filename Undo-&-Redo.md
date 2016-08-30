@@ -1,4 +1,7 @@
->  This document describes features in the upcoming v0.8.0 release of re-frame (although most of the facilities outlined here do exist in earlier versions too, within the `re-frame.undo` namespace) 
+>  This document is now out of date. 
+> In the v0.8.0 release of re-frame, Undo/Redo was factored out into [a separate library](https://github.com/Day8/re-frame-undo). 
+
+---
 
 re-frame comes with a built-in undo/redo facility. 
 
