@@ -9,14 +9,10 @@
   - [[Macros  WIP]]
   - [[Dynamic Subscriptions]]
 
-#### Older Versions
-
-[[Prior v0.8.0]]
-
-
-#### General:
+#### Other:
   - [[External Resources]]
   - [[FAQ]]
+  - [[Prior v0.8.0]]
 
 
 #### Reagent Tutorials
