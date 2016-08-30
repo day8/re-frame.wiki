@@ -1,4 +1,4 @@
->  This document is now out of date. 
+>  This document is now out of date. <br>
 > In the v0.8.0 release of re-frame, Undo/Redo was factored out into [a separate library](https://github.com/Day8/re-frame-undo). 
 
 ---
