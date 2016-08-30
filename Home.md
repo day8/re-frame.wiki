@@ -6,7 +6,6 @@
   - [[Alternative dispatch, routing & handling]]
   - [[Macros  WIP]]
   - [[Dynamic Subscriptions]]
-  - [[Eek! Performance Problems]]
 
 #### Older Versions
 
