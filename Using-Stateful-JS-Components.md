@@ -1,2 +1,2 @@
 > This document has been moved.  <br>
-> It can now be found [within the repo](https://github.com/Day8/re-frame/tree/master/docs)
+> It can now be found [within the repo](https://github.com/Day8/re-frame/blob/master/docs/README.md)
