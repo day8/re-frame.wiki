@@ -1,5 +1,6 @@
 > In v0.8.0 of re-frame, Middleware was replaced by Interceptors. <br>
 > So this document is no longer current, and has been retained only as a record.
+> Current docs can be [found here](https://github.com/Day8/re-frame/blob/master/docs/README.md)
 
 -- 
 
