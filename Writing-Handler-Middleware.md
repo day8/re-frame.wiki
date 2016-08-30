@@ -1,6 +1,8 @@
-> **NOTE**: This page is not about [ring middleware](https://github.com/ring-clojure). Instead, it is about re-frame middleware used in the client. So, nothing to do with servers processing requests.
+> In v0.8.0 of re-frame, Middleware was replaced by Interceptors. <br>
+> So this document is no longer current, and has been retained only as a record.
 
-<br/>
+-- 
+
 
 > Sometimes I feel like I’m just pretending to have imposter syndrome.&nbsp;&nbsp;&nbsp;&nbsp;<a href="https://twitter.com/peterseibel/status/570974451409383424" _target="blank">credit</a>
 
