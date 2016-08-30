@@ -1,5 +1,5 @@
 > This document is now out of date.  <br>
-> A more modern version can be found [within the repo](https://github.com/Day8/re-frame/tree/master/docs)
+> A more modern version can be found [within the repo](https://github.com/Day8/re-frame/blob/master/docs/README.md)
 
 --
 
