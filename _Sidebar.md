@@ -1,7 +1,6 @@
 [[Home]]
 
 Tutorials:
- - [[Solve the CPU hog problem]]
  - [[Debugging Event Handlers]]
  - [[Debugging]]
  - [[Testing]]
