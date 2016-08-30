@@ -1,3 +1,5 @@
+> We are currently in the process of adapting all our docs to v0.8.0 and moving them [within the repo](https://github.com/Day8/re-frame/blob/master/docs/README.md)
+
 #### Tutorials:
 
   - [[Debugging Event Handlers]]
