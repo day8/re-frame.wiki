@@ -5,13 +5,13 @@
   - [[Debugging Event Handlers]]
   - [[Debugging]]
   - [[Testing]]
-  - [[Alternative dispatch, routing & handling]]
-  - [[Macros  WIP]]
   - [[Dynamic Subscriptions]]
 
 #### Other:
   - [[External Resources]]
   - [[FAQ]]
+  - [[Alternative dispatch, routing & handling]]
+  - [[Macros  WIP]]
   - [[Prior v0.8.0]]
 
 
