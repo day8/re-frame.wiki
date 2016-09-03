@@ -2,7 +2,6 @@
 
 Tutorials:
  - [[Debugging Event Handlers]]
- - [[Debugging]]
  - [[Testing]]
  - [[Container Component Macro Ideas]]
  - [[Alternative dispatch, routing & handling]]
