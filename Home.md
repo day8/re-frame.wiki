@@ -8,7 +8,6 @@
   - [[Dynamic Subscriptions]]
 
 #### Other:
-  - [[External Resources]]
   - [[FAQ]]
   - [[Alternative dispatch, routing & handling]]
   - [[Macros  WIP]]
