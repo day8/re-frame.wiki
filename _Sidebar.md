@@ -10,7 +10,6 @@ Tutorials:
  - [[Dynamic Subscriptions]]
 
 General:
- - [[External Resources]]
  - [[FAQ]]
 
 Prior Versions:
