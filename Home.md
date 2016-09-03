@@ -3,7 +3,6 @@
 #### Tutorials:
 
   - [[Debugging Event Handlers]]
-  - [[Debugging]]
   - [[Testing]]
   - [[Dynamic Subscriptions]]
 
