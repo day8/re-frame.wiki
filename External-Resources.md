@@ -1,3 +1,9 @@
+> This document is now retired and out of date.  <br>
+> No not add anything here. <br>
+> Instead, please go to the equivalent document [within the repo](https://github.com/Day8/re-frame/blob/master/docs/README.md)
+
+---
+
 If you have something interesting to show (an example, a technique, a resource), please leave a short description and link below: 
 
 * [Angular Phonecat tutorial in Re-frame](http://dhruvp.github.io/2015/03/07/re-frame/)
