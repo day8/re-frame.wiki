@@ -8,7 +8,7 @@ Tutorials:
  - [[Macros  WIP]]
  - [[Dynamic Subscriptions]]
 
-General:
+Other:
  - [[FAQ]]
 
 Prior Versions:
