@@ -3,3 +3,7 @@ In v.0.8.0 re-frame swapped from traditional (higher order function based) middl
 - [[Using Handler Middleware]]
 - [[Writing Handler Middleware]]
 
+Other:
+
+- [[Alternative dispatch, routing & handling]]
+
