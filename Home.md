@@ -9,8 +9,8 @@
 #### Other:
   - [[FAQ]]
   - [[Container Component Macro Ideas]]
-  - [[Alternative dispatch, routing & handling]]
   - [[Macros  WIP]]
+  - [[Alternative dispatch, routing & handling]]
   - [[Prior v0.8.0]]
 
 
