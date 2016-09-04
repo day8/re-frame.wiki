@@ -3,15 +3,13 @@
 Tutorials:
  - [[Debugging Event Handlers]]
  - [[Testing]]
- - [[Container Component Macro Ideas]]
- - [[Alternative dispatch, routing & handling]]
- - [[Macros  WIP]]
  - [[Dynamic Subscriptions]]
 
-Other:
- - [[FAQ]]
-
-Prior Versions:
+#### Other:
+  - [[FAQ]]
+  - [[Alternative dispatch, routing & handling]]
+  - [[Container Component Macro Ideas]]
+  - [[Macros  WIP]]
   - [[Prior v0.8.0]]
  
 Reagent:
