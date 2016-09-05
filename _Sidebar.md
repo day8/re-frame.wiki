@@ -1,7 +1,6 @@
 [[Home]]
 
 Tutorials:
- - [[Debugging Event Handlers]]
  - [[Testing]]
  - [[Dynamic Subscriptions]]
 
