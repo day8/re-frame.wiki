@@ -1,6 +1,7 @@
 > This document is awaiting a rewrite - it is out of date.  <br>
 > The approach explained below will still work,  but version 0.8.0 introduced new features/techniques meaning there's now a more modern way to do things. <br>
 > Once rewritten, it will be [moved within the repo](https://github.com/Day8/re-frame/blob/master/docs/README.md)
+
 ---
 
 There's every chance Dynamic subscriptions have become necessary because of this proclamation https://github.com/Day8/re-frame/issues/218. So that's effectively >= v0.8.0. (This theory of redundancy waiting to be tested in real world coding - so consider it provisional). 
