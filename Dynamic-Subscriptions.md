@@ -4,7 +4,7 @@
 
 ---
 
-There's every chance Dynamic Subscriptions have become necessary because of this proclamation https://github.com/Day8/re-frame/issues/218. 
+Dynamic Subscriptions have probably become necessary because of this proclamation https://github.com/Day8/re-frame/issues/218. 
 
 This theory of redundancy is effective from v0.8.0. But it is waiting to be confirmed by real world coding - so consider it provisional. Tell us if you still find a need for it.
 
