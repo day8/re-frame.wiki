@@ -168,6 +168,13 @@ A `Form-3` component definition looks like this:
 (reagent/render-component 
     [my-component 1 2 3]         ;; pass in x y z
     (.-body js/document))
+
+;; or as a child in a larger Reagent component
+
+(defn homepage []
+  [:div
+   [:h1 "Welcome"]
+   [my-component 1 2 3]]) ;; Be sure to put the Reagent class in square brackets to force it to render!
 ```
 
 At the time of writing, the official reagent tutorial doesn't show how to do `Form-3` `components` in the way shown above, and instead suggests that you use `with-meta`, which is clumsy and inferior.  So I won't show that method here, but be aware that an alternative way exists to achieve the same outcome.
