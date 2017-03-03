@@ -12,7 +12,7 @@ Tutorials:
  
 Reagent:
   - [[Creating Reagent Components]]
-  - [[Using [] instead of ()]]
+  - [[Using [square brackets] instead of (parentheses)]]
   - [[When do components update?]]
   - [[Beware Returning False]]
   - [[More advanced Reagent techniques]]
