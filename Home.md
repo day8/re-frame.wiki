@@ -15,7 +15,7 @@
 #### Reagent Tutorials
 
   - [Creating Reagent Components (discusses Form 1, Form 2, and Form 3 Reagent components)](Creating Reagent Components)
-  - [[Using [] instead of ()]]
+  - [[Using [square brackets] instead of (parentheses)]]
   - [[When do components update?]]
   - [[Beware Returning False]]  
   - [[More advanced Reagent techniques]]
