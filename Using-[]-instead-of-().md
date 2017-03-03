@@ -1,1 +1,1 @@
-Moved to https://github.com/Day8/re-frame/wiki/Using-%5Bsquare-brackets%5D-instead-of-%28parentheses%29 for better googleability.
+Moved to [[Using [square brackets] instead of (parentheses)]] for better googleability.
