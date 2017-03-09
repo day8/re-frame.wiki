@@ -4,7 +4,7 @@ With one `def` form it creates two functions, one is the container and sets up t
 
 While I am currently using this macro in one of my projects, I think this usage pattern is sub-optimal since it assumes a 1:1 correspondence between containers and components. Based on the talk by the facebook architect, this may not be an ideal assumption to make.  However, I think it covers probably 40% of the form-2 components that I create.  The implementation is also fairly... decoupled.  Possibly overly so.
 
-```
+```clojure
 (defmulti valid-spec?
   "Validate whether this subscription spec is valid."
   class)
