@@ -106,7 +106,7 @@ re-frame detects nested handler calls and will produce a warning if it occurs. T
 
 
 
-## 2. How can I denormalise data within a re-frame application?
+## 3. How can I denormalise data within a re-frame application?
 
 **Question**
 
