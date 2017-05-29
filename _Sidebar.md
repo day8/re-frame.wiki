@@ -1,7 +1,6 @@
 [[Home]]
 
 Tutorials:
- - [[Testing]]
  - [[Dynamic Subscriptions]]
 
 #### Other:
