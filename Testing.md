@@ -1,3 +1,7 @@
+> This document is out of date.  <br>
+> A more modern version can be found [within the repo](https://github.com/Day8/re-frame/blob/master/docs/README.md)
+
+---
 With a re-frame app, there's three things to test:
  1.  Event handlers
  2.  Subscription handlers
