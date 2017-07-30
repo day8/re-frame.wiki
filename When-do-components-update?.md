@@ -180,6 +180,10 @@ The `identical?` version is very fast. It is just a single reference check.
 
 The `=` version is more accurate, more intuitive, but potentially more expensive. Although, as I'm writing this I notice that `=` uses `identical?` [when it can](https://github.com/clojure/clojurescript/blob/1b7390450243693d0b24e8d3ad085c6da4eef204/src/main/cljs/cljs/core.cljs#L1108-L1124).
 
+**Update:**
+
+> As of Reagent 0.6.0, ratoms use `=` (instead of `identical?`) is to determine if a new value is different to an old value. So, `ratoms` and `props` now have the same `changed?` semantics. 
+
 ### Efficient Re-renders
 
 Its only via rerenders that a UI will change.  So re-rendering is pretty essential.  
