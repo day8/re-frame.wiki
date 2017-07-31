@@ -4,7 +4,7 @@ Tutorials:
  - [[Dynamic Subscriptions]]
 
 #### Other:
-  - [[FAQ]]
+
   - [[Container Component Macro Ideas]]
   - [[Macros  WIP]]
   - [[Prior v0.8.0]]
