@@ -1,4 +1,4 @@
-> This document is OLD and contains outdated information. Instead, please see the modern FAQs  <br>
+> This document is OLD and contains outdated information. Instead, please see the modern FAQs 
 > [within the repo](https://github.com/Day8/re-frame/blob/master/docs/FAQs/README.md)
 
 
