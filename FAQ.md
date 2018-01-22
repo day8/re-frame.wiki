@@ -41,7 +41,7 @@ Sketch:
 
 ;; an event handler
 ;; needs to perform the query once, to obtain a value.
-(register-handler
+(reg-event-db
   :h-id
   (fn [db v] 
     (let [calc   (my-query db v)]        ;; use my-query to get a one off value
@@ -74,12 +74,12 @@ If we are currently halfway through running one event handler, and we:
 
 To illustrate, assume we have these two simple event handlers: 
 ```clojure
-(register-handler
+(reg-event-db
   :a
   (fn [db _]
     (assoc db :a 100)))
 
-(register-handler
+(reg-event-db
   :b
   (fn [db _]
     (dispatch-sync [:a])      ;; <-- dispatch-sync used here
