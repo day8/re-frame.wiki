@@ -1,5 +1,5 @@
 > This document is now retired and out of date.  <br>
-> No not add anything here. <br>
+> Do not add anything here. <br>
 > Instead, please go to the equivalent document [within the repo](https://github.com/Day8/re-frame/blob/master/docs/README.md)
 
 ---
