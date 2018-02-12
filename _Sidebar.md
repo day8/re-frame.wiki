@@ -1,6 +1,6 @@
 [[Home]]
 
-Tutorials:
+Deprecated Tutorials:
  - [[Dynamic Subscriptions]]
 
 #### Other:
