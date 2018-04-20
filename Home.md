@@ -1,4 +1,4 @@
-> Almost all docs have been moved to within the repo's [/docs directory](https://github.com/Day8/re-frame/blob/master/docs/README.md)
+> Almost all docs have been moved to within the repo's [`/docs` directory](https://github.com/Day8/re-frame/blob/master/docs/README.md)
 
 #### Deprecated Tutorials:
 
@@ -13,7 +13,7 @@
 
 #### Reagent Tutorials
 
-   The tutorials which used to be here, have migrated into [Reagent's `\docs`](https://github.com/reagent-project/reagent/blob/master/docs/README.md)
+   The tutorials which used to be here, have migrated into [Reagent's `/docs`](https://github.com/reagent-project/reagent/blob/master/docs/README.md)
 
   - Old: [[Beware Returning False]]  
   - [[More advanced Reagent techniques]]
