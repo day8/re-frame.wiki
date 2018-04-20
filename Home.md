@@ -1,4 +1,4 @@
-> Almost all docs have been [moved to within the repo's /docs directory](https://github.com/Day8/re-frame/blob/master/docs/README.md)
+> Almost all docs have been moved to within the repo's [/docs directory](https://github.com/Day8/re-frame/blob/master/docs/README.md)
 
 #### Deprecated Tutorials:
 
