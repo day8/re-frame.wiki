@@ -13,7 +13,7 @@
 
 #### Reagent Tutorials
 
-   The tutorials which used to be here, have migrated into [Reagent's `/docs`](https://github.com/reagent-project/reagent/blob/master/docs/README.md)
+   Most of the tutorials which used to be here, have migrated into [Reagent's `/doc`](https://github.com/reagent-project/reagent/blob/master/doc/README.md)
 
   - Old: [[Beware Returning False]]  
   - [[More advanced Reagent techniques]]
