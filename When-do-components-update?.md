@@ -1,1 +1,1 @@
-> This document has moved to within the reagent repo at `/docs`. [See it here](https://github.com/reagent-project/reagent/blob/master/docs/UsingSquareBracketsInsteadOfParens.md)
+> This document has moved to within the reagent repo at `/docs`. [See it here](https://github.com/reagent-project/reagent/blob/master/doc/WhenDoComponentsUpdate.md)
