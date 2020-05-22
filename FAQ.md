@@ -1,5 +1,5 @@
 > This document is OLD and contains outdated information. Instead, please see the modern FAQs 
-> [within the repo](https://github.com/Day8/re-frame/blob/master/docs/FAQs/README.md)
+> [within the repo](https://github.com/day8/re-frame/tree/master/docs/FAQs)
 
 
 ## 1. Why Can't I access Subscriptions From Event Handlers?
